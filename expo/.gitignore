@@ -45,3 +45,10 @@ rork-eslint.config.js
 core
 node_modules
 .expo
+
+# EAS / store credentials — never commit
+play-service-account.json
+*service-account*.json
+.env
+.env.*
+!.env.example
