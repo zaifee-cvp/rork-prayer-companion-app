@@ -14,7 +14,11 @@ import {
   PrayerName,
 } from '@/utils/prayer-times';
 import { gregorianToHijri, HijriDate } from '@/utils/hijri';
-import { schedulePrayerNotifications, cancelAllPrayerNotifications } from '@/utils/notifications';
+import {
+  scheduleUpcomingPrayerNotifications,
+  cancelAllPrayerNotifications,
+  requestExactAlarmPermissionOnce,
+} from '@/utils/notifications';
 import { playAzan, stopAzan, isAzanPlaying } from '@/utils/azan-player';
 import { DEFAULT_AZAN_SOUND_ID } from '@/constants/azan-sounds';
 
@@ -124,6 +128,9 @@ export const [AppProvider, useApp] = createContextHook(() => {
   const [azanPlaying, setAzanPlaying] = useState<boolean>(false);
   const [initialized, setInitialized] = useState<boolean>(false);
   const azanTriggeredRef = useRef<Record<string, boolean>>({});
+  const [rescheduleTick, setRescheduleTick] = useState<number>(0);
+  const lastScheduledRef = useRef<number>(0);
+  const RESCHEDULE_AFTER_MS = 15 * 60 * 1000;
   const queryClient = useQueryClient();
 
   const settingsQuery = useQuery({
@@ -163,9 +170,12 @@ export const [AppProvider, useApp] = createContextHook(() => {
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'active' && rcConfigured) {
-        console.log('[RC] App returned to foreground, refreshing entitlements');
+      if (nextState !== 'active') return;
+      if (rcConfigured) {
         queryClient.invalidateQueries({ queryKey: ['rc-customer-info'] });
+      }
+      if (Date.now() - lastScheduledRef.current > RESCHEDULE_AFTER_MS) {
+        setRescheduleTick((t) => t + 1);
       }
     });
     return () => subscription.remove();
@@ -326,33 +336,70 @@ export const [AppProvider, useApp] = createContextHook(() => {
 
   const theme = useMemo(() => (isDark ? Colors.dark : Colors.light), [isDark]);
 
-  useEffect(() => {
-    const enabledPrayers = settings.enabledNotificationPrayers;
-    const hasAnyNotification = enabledPrayers.length > 0 && (settings.reminderBeforePrayer || settings.azanAtPrayerTime);
+  const computeTimesForDate = useCallback((date: Date): PrayerTimesResult => {
+    const offset = settings.useDeviceTimezone
+      ? -date.getTimezoneOffset() / 60
+      : getTimezoneOffsetHours(settings.manualTimezone);
+    return calculatePrayerTimes(
+      date,
+      city.lat,
+      city.lng,
+      offset,
+      settings.calculationMethod,
+      settings.madhab,
+      settings.adjustments,
+      settings.highLatRule,
+    );
+  }, [
+    city.lat,
+    city.lng,
+    settings.useDeviceTimezone,
+    settings.manualTimezone,
+    settings.calculationMethod,
+    settings.madhab,
+    settings.highLatRule,
+    JSON.stringify(settings.adjustments),
+  ]);
 
-    if (!hasAnyNotification) {
+  const todayKey = now.toDateString();
+
+  useEffect(() => {
+    if (!initialized) return;
+    const enabledPrayers = settings.enabledNotificationPrayers;
+    const wantsNotifications =
+      enabledPrayers.length > 0 && (settings.reminderBeforePrayer || settings.azanAtPrayerTime);
+
+    if (!wantsNotifications) {
       cancelAllPrayerNotifications();
       return;
     }
 
-    try { schedulePrayerNotifications({
-      prayerTimes,
+    let cancelled = false;
+    scheduleUpcomingPrayerNotifications({
+      computeTimesForDate,
       enabledPrayers,
       reminderEnabled: settings.reminderBeforePrayer,
       reminderMinutes: settings.reminderMinutesBefore,
       azanEnabled: settings.azanAtPrayerTime,
-      now,
-    }); } catch (e) { console.log('[Notifications] Expo Go limitation:', e); }
+      now: new Date(),
+    })
+      .then((count) => {
+        if (cancelled) return;
+        lastScheduledRef.current = Date.now();
+        if (count > 0) requestExactAlarmPermissionOnce();
+      })
+      .catch((e) => console.log('[Notifications] Scheduling failed:', e));
+
+    return () => { cancelled = true; };
   }, [
-    prayerTimes.fajr?.getTime(),
-    prayerTimes.dhuhr?.getTime(),
-    prayerTimes.asr?.getTime(),
-    prayerTimes.maghrib?.getTime(),
-    prayerTimes.isha?.getTime(),
+    initialized,
+    computeTimesForDate,
     settings.enabledNotificationPrayers.join(','),
     settings.reminderBeforePrayer,
     settings.reminderMinutesBefore,
     settings.azanAtPrayerTime,
+    rescheduleTick,
+    todayKey,
   ]);
 
   useEffect(() => {

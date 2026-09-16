@@ -1,25 +1,27 @@
 export interface AzanSound {
   id: string;
   name: string;
+  /** Attribution shown in Settings → Azan Sound and in About → Audio credits. */
   reciter: string;
-  url: string;
   duration: string;
+  /** Bundled asset (require) — iOS cannot decode .ogg, and prayer time is no moment for a network fetch. */
+  source: number;
 }
 
 export const AZAN_SOUNDS: AzanSound[] = [
   {
     id: 'classic',
     name: 'Classic Adhan',
-    reciter: 'Public Domain',
-    url: 'https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg',
+    reciter: 'Adam-synagda · CC0 1.0 · via Wikimedia Commons',
     duration: '2:34',
+    source: require('../assets/sounds/azan_classic.mp3'),
   },
   {
     id: 'traditional',
     name: 'Traditional Adhan',
-    reciter: 'CC BY-SA 4.0',
-    url: 'https://upload.wikimedia.org/wikipedia/commons/8/86/Azan.ogg',
+    reciter: 'Andrewler · CC BY-SA 4.0 · via Wikimedia Commons (trimmed for the notification sound)',
     duration: '3:03',
+    source: require('../assets/sounds/azan_traditional.mp3'),
   },
 ];
 
