@@ -10,6 +10,8 @@ import {
   TextInput,
   FlatList,
   Modal,
+  Linking,
+  Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -38,12 +40,19 @@ import {
   Play,
   Square,
 } from 'lucide-react-native';
+import Constants from 'expo-constants';
+import { FileText, AlarmClock } from 'lucide-react-native';
+import { openExactAlarmSettings, isAndroid14OrLater } from '@/utils/notifications';
 import { useApp } from '@/providers/AppProvider';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import cities from '@/constants/cities';
 import { CALCULATION_METHODS, PrayerName, PRAYER_DISPLAY_NAMES } from '@/utils/prayer-times';
 import { AZAN_SOUNDS } from '@/constants/azan-sounds';
+
+const PRIVACY_URL = 'https://cvidspro.com/prayer-companion/privacy';
+const TERMS_URL = 'https://cvidspro.com/prayer-companion/terms';
+
 type ModalType = 'city' | 'method' | 'timezone' | 'azan-sound' | null;
 
 const TIMEZONES = [
@@ -258,6 +267,16 @@ export default function MoreScreen() {
               </View>
             );
           })}
+          {isAndroid14OrLater() && (
+            <TouchableOpacity style={styles.row} onPress={() => openExactAlarmSettings()}>
+              <AlarmClock size={16} color={Colors.primary} strokeWidth={1.8} />
+              <View style={styles.rowContent}>
+                <Text style={[styles.rowText, { color: theme.text }]}>Exact timing</Text>
+                <Text style={[styles.rowValue, { color: theme.textTertiary }]}>Allow "Alarms & reminders" so the azan is never late</Text>
+              </View>
+              <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
+            </TouchableOpacity>
+          )}
           {!settings.isPremium && (
             <Text style={[styles.noteText, { color: theme.textTertiary }]}>
               Free version: 1 prayer notification. Unlock premium for all.
@@ -440,14 +459,25 @@ export default function MoreScreen() {
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
           <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>ABOUT</Text>
-          <View style={styles.row}>
+          <TouchableOpacity style={styles.row} onPress={() => Linking.openURL(PRIVACY_URL)}>
             <Shield size={18} color={Colors.primary} strokeWidth={1.8} />
             <Text style={[styles.rowText, { color: theme.text }]}>Privacy Policy</Text>
             <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.row} onPress={() => Linking.openURL(TERMS_URL)}>
+            <FileText size={18} color={Colors.primary} strokeWidth={1.8} />
+            <Text style={[styles.rowText, { color: theme.text }]}>Terms of Use</Text>
+            <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
+          </TouchableOpacity>
+          <View style={styles.row}>
+            <Text style={[styles.rowText, { color: theme.textTertiary, marginLeft: 32, fontSize: 13 }]}>
+              Quran text and translations: Quran.com{'\n'}
+              {AZAN_SOUNDS.map((s) => `${s.name}: ${s.reciter}`).join('\n')}
+            </Text>
           </View>
           <View style={styles.row}>
             <Text style={[styles.rowText, { color: theme.textTertiary, marginLeft: 32, fontSize: 13 }]}>
-              Prayer Companion: Quran & Qibla v1.0.0
+              Prayer Companion v{Constants.expoConfig?.version ?? '1.0.0'} · C-Vids Productions, Singapore
             </Text>
           </View>
         </View>

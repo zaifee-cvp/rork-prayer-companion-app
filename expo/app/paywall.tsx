@@ -8,6 +8,8 @@ import {
   Alert,
   ActivityIndicator,
   Animated,
+  Linking,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,11 +17,10 @@ import {
   X,
   Crown,
   Check,
-  Sparkles,
-  Moon,
-  BookMarked,
-  Headphones,
-  Ban,
+  BookOpen,
+  Bell,
+  CalendarDays,
+  Flame,
   RotateCcw,
 } from 'lucide-react-native';
 import { useApp } from '@/providers/AppProvider';
@@ -28,20 +29,26 @@ import { fontFamily, fontWeight as fw } from '@/constants/typography';
 
 type PlanType = 'yearly' | 'monthly';
 
+const PRIVACY_URL = 'https://cvidspro.com/prayer-companion/privacy';
+const TERMS_URL = 'https://cvidspro.com/prayer-companion/terms';
+
 const PREMIUM_FEATURES = [
-  { icon: Ban, label: 'Ad-free experience' },
-  { icon: Moon, label: 'Dark mode theme' },
-  { icon: BookMarked, label: 'Advanced bookmarks' },
-  { icon: Headphones, label: 'Audio recitation (Coming Soon)' },
-  { icon: Sparkles, label: 'All future premium features' },
+  { icon: BookOpen, label: 'The complete Quran — all 114 surahs' },
+  { icon: Bell, label: 'Notifications for all five prayers' },
+  { icon: CalendarDays, label: 'Monthly prayer timetable' },
+  { icon: Flame, label: 'Dhikr streak tracking' },
 ];
 
-const FREE_FEATURES = [
-  { label: 'Full Quran text', included: true },
-  { label: 'Translations', included: true },
-  { label: 'Live Radio', included: true },
-  { label: 'Basic bookmarks', included: true },
-  { label: 'Ads removed', included: false },
+const COMPARISON = [
+  { label: 'Prayer times, Qibla & Hijri date', free: true },
+  { label: 'Live Quran radio', free: true },
+  { label: 'Dhikr counter', free: true },
+  { label: 'Quran: 4 surahs', free: true },
+  { label: 'Quran: all 114 surahs', free: false },
+  { label: 'Notification for 1 prayer', free: true },
+  { label: 'Notifications for all 5 prayers', free: false },
+  { label: 'Monthly prayer timetable', free: false },
+  { label: 'Dhikr streak', free: false },
 ];
 
 export default function PaywallScreen() {
@@ -93,6 +100,8 @@ export default function PaywallScreen() {
   };
 
   const isWorking = isPurchasing || isRestoring;
+  const selectedPackage = selectedPlan === 'yearly' ? yearlyPackage : monthlyPackage;
+  const plansUnavailable = !offeringsLoading && !yearlyPackage && !monthlyPackage;
 
   return (
     <View style={[styles.root, { backgroundColor: isDark ? '#1A1A1C' : '#F8F7F4' }]}>
@@ -118,7 +127,7 @@ export default function PaywallScreen() {
 
         <Text style={[styles.title, { color: theme.text }]}>Unlock Focused,{"\n"}Uninterrupted Worship</Text>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          Premium tools designed for deeper spiritual focus.
+          Everything in the app, for the price of a coffee a year.
         </Text>
 
         <View style={styles.featuresSection}>
@@ -208,7 +217,7 @@ export default function PaywallScreen() {
           style={[styles.purchaseBtn, { backgroundColor: selectedPlan === 'yearly' ? Colors.gold : Colors.primary }, isWorking && styles.purchaseBtnDisabled]}
           onPress={handlePurchase}
           activeOpacity={0.85}
-          disabled={isWorking || offeringsLoading}
+          disabled={isWorking || offeringsLoading || !selectedPackage}
           testID="paywall-purchase"
         >
           {isWorking || offeringsLoading ? (
@@ -221,6 +230,12 @@ export default function PaywallScreen() {
             </Text>
           )}
         </TouchableOpacity>
+
+        {plansUnavailable && (
+          <Text style={[styles.trialNote, { color: Colors.danger }]}>
+            Plans could not be loaded. Check your connection and try again.
+          </Text>
+        )}
 
         {selectedPlan === 'yearly' && (
           <Text style={[styles.trialNote, { color: theme.textSecondary }]}>
@@ -235,11 +250,11 @@ export default function PaywallScreen() {
             <Text style={[styles.compHeaderValue, { color: theme.textTertiary }]}>FREE</Text>
             <Text style={[styles.compHeaderValue, { color: Colors.gold }]}>PRO</Text>
           </View>
-          {FREE_FEATURES.map((feat, idx) => (
+          {COMPARISON.map((feat, idx) => (
             <View key={idx} style={[styles.compRow, { borderBottomColor: theme.border }]}>
               <Text style={[styles.compLabel, { color: theme.text }]}>{feat.label}</Text>
               <View style={styles.compValue}>
-                {feat.included ? <Check size={15} color={Colors.primary} strokeWidth={2} /> : <X size={15} color={Colors.danger} strokeWidth={1.8} />}
+                {feat.free ? <Check size={15} color={Colors.primary} strokeWidth={2} /> : <X size={15} color={Colors.danger} strokeWidth={1.8} />}
               </View>
               <View style={styles.compValue}>
                 <Check size={15} color={Colors.primary} strokeWidth={2} />
@@ -255,10 +270,20 @@ export default function PaywallScreen() {
 
         <Text style={[styles.legalText, { color: theme.textTertiary }]}>
           {selectedPlan === 'yearly'
-            ? 'After the 7-day free trial, your subscription will auto-renew at the yearly rate unless cancelled at least 24 hours before the end of the current period.'
-            : 'Subscription auto-renews at $0.99/month unless cancelled at least 24 hours before the end of the current period.'}
-          {'\n\n'}Cancel anytime via App Store or Google Play settings.
+            ? `7-day free trial, then ${yearlyPrice} per year.`
+            : `${monthlyPrice} per month.`}
+          {' '}Payment is charged to your {Platform.OS === 'ios' ? 'Apple ID' : 'Google Play'} account at confirmation. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period; a free trial converts to a paid subscription unless cancelled before it ends. Manage or cancel any time in your {Platform.OS === 'ios' ? 'App Store' : 'Google Play'} subscription settings.
         </Text>
+
+        <View style={styles.legalLinks}>
+          <TouchableOpacity onPress={() => Linking.openURL(PRIVACY_URL)} hitSlop={8} testID="paywall-privacy">
+            <Text style={[styles.legalLink, { color: theme.textSecondary }]}>Privacy Policy</Text>
+          </TouchableOpacity>
+          <Text style={[styles.legalLink, { color: theme.textTertiary }]}>·</Text>
+          <TouchableOpacity onPress={() => Linking.openURL(TERMS_URL)} hitSlop={8} testID="paywall-terms">
+            <Text style={[styles.legalLink, { color: theme.textSecondary }]}>Terms of Use</Text>
+          </TouchableOpacity>
+        </View>
 
         {offeringsLoading && (
           <View style={styles.loadingOverlay}>
@@ -314,6 +339,8 @@ const styles = StyleSheet.create({
   restoreBtn: { marginTop: 24, paddingVertical: 12, flexDirection: 'row' as const, alignItems: 'center', gap: 6 },
   restoreText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium },
   legalText: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.regular, textAlign: 'center' as const, marginTop: 12, lineHeight: 15, paddingHorizontal: 8 },
+  legalLinks: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 14, paddingBottom: 8 },
+  legalLink: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium, textDecorationLine: 'underline' as const },
   loadingOverlay: { marginTop: 16, alignItems: 'center', gap: 8 },
   loadingText: { fontFamily: fontFamily.system, fontSize: 13 },
 });

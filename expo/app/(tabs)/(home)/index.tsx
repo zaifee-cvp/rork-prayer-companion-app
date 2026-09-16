@@ -296,7 +296,7 @@ export default function HomeScreen() {
             <Crown size={18} color={Colors.gold} strokeWidth={1.8} />
             <View style={styles.premiumBannerText}>
               <Text style={[styles.premiumTitle, { color: theme.text }]}>Unlock Premium</Text>
-              <Text style={[styles.premiumSubtitle, { color: theme.textSecondary }]}>Ad-free experience & more</Text>
+              <Text style={[styles.premiumSubtitle, { color: theme.textSecondary }]}>Full Quran, all 5 prayer alerts & monthly timetable</Text>
             </View>
             <ChevronRight size={16} color={Colors.gold} strokeWidth={1.5} />
           </TouchableOpacity>
