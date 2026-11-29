@@ -10,12 +10,12 @@ import {
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ChevronLeft, Globe, Type, Languages, BookOpen, Eye, EyeOff } from 'lucide-react-native';
+import { ChevronLeft, Globe, Type, Languages, BookOpen, Eye, EyeOff, Lock } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/providers/AppProvider';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
-import { surahs } from '@/constants/quran-data';
+import { surahs, PREVIEW_SURAHS } from '@/constants/quran-data';
 import { getTranslationById, QURAN_TRANSLATIONS } from '@/constants/quran-translations';
 
 interface QuranWord {
@@ -141,14 +141,20 @@ const AyahCard = React.memo(({
   );
 });
 
+TogglePill.displayName = 'TogglePill';
+AyahCard.displayName = 'AyahCard';
+
 export default function SurahScreen() {
   const { surahId } = useLocalSearchParams<{ surahId: string }>();
-  const { theme, isDark, settings, updateSettings } = useApp();
+  const { theme, isDark, settings, updateSettings, isLoading: settingsLoading } = useApp();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const surahNum = parseInt(surahId || '1', 10);
   const surah = surahs.find((s) => s.number === surahNum) || surahs[0];
   const flatListRef = useRef<FlatList>(null);
+  // Premium surahs must be gated here too, not only in the list: deep links
+  // (prayercompanion://quran/2) and the Juz tab land on this screen directly.
+  const locked = !settingsLoading && !settings.isPremium && !PREVIEW_SURAHS.includes(surah.number);
 
   const { showTransliteration, showArabic, showTranslation, transliterationFontSize, arabicFontSize } = settings;
 
@@ -180,6 +186,7 @@ export default function SurahScreen() {
       await cacheSurahData(surahNum, translationId, cacheData);
       return cacheData;
     },
+    enabled: !settingsLoading && !locked,
   });
 
   const toggleArabic = useCallback(() => {
@@ -218,6 +225,37 @@ export default function SurahScreen() {
   const onScrollToIndexFailed = useCallback((info: { index: number }) => {
     setTimeout(() => { flatListRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: 0.3 }); }, 300);
   }, []);
+
+  if (locked) {
+    return (
+      <View style={[styles.root, { backgroundColor: theme.background }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <View style={[styles.header, { paddingTop: insets.top + 4, backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
+          <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.backBtn} accessibilityLabel="Go back">
+            <ChevronLeft size={22} color={Colors.primary} strokeWidth={1.8} />
+          </TouchableOpacity>
+          <View style={styles.headerCenter}>
+            <Text style={[styles.headerTitle, { color: theme.text }]}>{surah.name}</Text>
+            <Text style={[styles.headerSub, { color: theme.textTertiary }]}>{surah.nameArabic} · {surah.verses} verses</Text>
+          </View>
+          <View style={styles.headerRight} />
+        </View>
+        <View style={styles.loadingContainer}>
+          <Lock size={28} color={Colors.gold} strokeWidth={1.8} />
+          <Text style={[styles.loadingText, { color: theme.text, textAlign: 'center', paddingHorizontal: 32 }]}>
+            {surah.name} is part of Premium. The free version includes Al-Fatiha and the last three surahs.
+          </Text>
+          <TouchableOpacity
+            onPress={() => router.push('/paywall' as any)}
+            style={{ marginTop: 16, backgroundColor: Colors.primary, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14 }}
+            testID="surah-locked-upgrade"
+          >
+            <Text style={{ color: '#fff', fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.semibold }}>See Premium</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>

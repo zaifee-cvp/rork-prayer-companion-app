@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
   Alert,
   ActivityIndicator,
   Animated,
@@ -12,6 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import Purchases, { INTRO_ELIGIBILITY_STATUS, PurchasesPackage } from 'react-native-purchases';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   X,
@@ -28,6 +28,23 @@ import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 
 type PlanType = 'yearly' | 'monthly';
+
+const UNIT_LABEL: Record<string, string> = { DAY: 'day', WEEK: 'week', MONTH: 'month', YEAR: 'year' };
+
+/**
+ * Free-trial label from the store product itself (e.g. "7-day"), or null when the
+ * product has no free intro offer. Never hardcode a trial: App Review rejects a
+ * paywall that promises a trial the store will not give.
+ */
+function freeTrialLabel(pkg: PurchasesPackage | undefined): string | null {
+  const intro = pkg?.product?.introPrice;
+  if (!intro || intro.price !== 0) return null;
+  const unit = UNIT_LABEL[intro.periodUnit];
+  if (!unit) return null;
+  const n = intro.periodNumberOfUnits;
+  if (unit === 'week' && n > 0) return `${n * 7}-day`;
+  return `${n}-${unit}`;
+}
 
 const PRIVACY_URL = 'https://cvidspro.com/prayer-companion/privacy';
 const TERMS_URL = 'https://cvidspro.com/prayer-companion/terms';
@@ -59,10 +76,11 @@ export default function PaywallScreen() {
   const insets = useSafeAreaInsets();
   const [selectedPlan, setSelectedPlan] = useState<PlanType>('yearly');
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const [trialIneligible, setTrialIneligible] = useState<boolean>(false);
 
   useEffect(() => {
     Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
-  }, []);
+  }, [fadeAnim]);
 
   const yearlyPackage = offerings?.current?.availablePackages.find(
     (p) => p.identifier === '$rc_annual' || p.product?.identifier?.includes('yearly')
@@ -70,8 +88,30 @@ export default function PaywallScreen() {
   const monthlyPackage = offerings?.current?.availablePackages.find(
     (p) => p.identifier === '$rc_monthly' || p.product?.identifier?.includes('monthly')
   );
-  const yearlyPrice = yearlyPackage?.product?.priceString ?? '$9.99';
-  const monthlyPrice = monthlyPackage?.product?.priceString ?? '$0.99';
+  // No made-up fallback prices: if the store did not return a price, show none.
+  const yearlyPrice = yearlyPackage?.product?.priceString ?? '—';
+  const monthlyPrice = monthlyPackage?.product?.priceString ?? '—';
+
+  // iOS reports the intro offer even to people who already used it; ask the store.
+  // On Google Play the offer is only returned when the user is eligible.
+  const yearlyProductId = yearlyPackage?.product?.identifier;
+  useEffect(() => {
+    if (Platform.OS !== 'ios' || !yearlyProductId) return;
+    let cancelled = false;
+    Purchases.checkTrialOrIntroductoryPriceEligibility([yearlyProductId])
+      .then((res) => {
+        if (cancelled) return;
+        const status = res[yearlyProductId]?.status;
+        setTrialIneligible(
+          status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_INELIGIBLE ||
+          status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_NO_INTRO_OFFER_EXISTS,
+        );
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [yearlyProductId]);
+
+  const trial = trialIneligible ? null : freeTrialLabel(yearlyPackage);
 
   const handlePurchase = async () => {
     const pkg = selectedPlan === 'yearly' ? yearlyPackage : monthlyPackage;
@@ -127,7 +167,7 @@ export default function PaywallScreen() {
 
         <Text style={[styles.title, { color: theme.text }]}>Unlock Focused,{"\n"}Uninterrupted Worship</Text>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          Everything in the app, for the price of a coffee a year.
+          Every feature in the app, on one simple subscription.
         </Text>
 
         <View style={styles.featuresSection}>
@@ -172,7 +212,11 @@ export default function PaywallScreen() {
                 </View>
                 <View>
                   <Text style={[styles.planName, { color: theme.text }]}>Yearly</Text>
-                  <Text style={[styles.planTrial, { color: Colors.primary }]}>7 days free trial</Text>
+                  {trial ? (
+                    <Text style={[styles.planTrial, { color: Colors.primary }]}>{trial} free trial</Text>
+                  ) : (
+                    <Text style={[styles.planSubtext, { color: theme.textTertiary }]}>Billed once a year</Text>
+                  )}
                 </View>
               </View>
               <View style={styles.planRight}>
@@ -225,7 +269,9 @@ export default function PaywallScreen() {
           ) : (
             <Text style={styles.purchaseText}>
               {selectedPlan === 'yearly'
-                ? `Start Free Trial — then ${yearlyPrice}/year`
+                ? trial
+                  ? `Start Free Trial — then ${yearlyPrice}/year`
+                  : `Get Premium — ${yearlyPrice}/year`
                 : `Get Premium — ${monthlyPrice}/month`}
             </Text>
           )}
@@ -237,9 +283,9 @@ export default function PaywallScreen() {
           </Text>
         )}
 
-        {selectedPlan === 'yearly' && (
+        {selectedPlan === 'yearly' && trial && (
           <Text style={[styles.trialNote, { color: theme.textSecondary }]}>
-            7 days free, then {yearlyPrice}/year. Cancel anytime.
+            {trial} free trial, then {yearlyPrice}/year. Cancel anytime.
           </Text>
         )}
 
@@ -270,7 +316,9 @@ export default function PaywallScreen() {
 
         <Text style={[styles.legalText, { color: theme.textTertiary }]}>
           {selectedPlan === 'yearly'
-            ? `7-day free trial, then ${yearlyPrice} per year.`
+            ? trial
+              ? `${trial} free trial, then ${yearlyPrice} per year.`
+              : `${yearlyPrice} per year.`
             : `${monthlyPrice} per month.`}
           {' '}Payment is charged to your {Platform.OS === 'ios' ? 'Apple ID' : 'Google Play'} account at confirmation. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period; a free trial converts to a paid subscription unless cancelled before it ends. Manage or cancel any time in your {Platform.OS === 'ios' ? 'App Store' : 'Google Play'} subscription settings.
         </Text>

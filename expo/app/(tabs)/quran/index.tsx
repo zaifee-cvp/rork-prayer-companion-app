@@ -259,7 +259,7 @@ export default function QuranScreen() {
         <FlatList
           data={juzData}
           renderItem={({ item: juz }) => {
-            const accessible = settings.isPremium || juz.juz === 1 || juz.juz === 30;
+            const accessible = isAccessible(juz.startSurah);
             const startSurah = surahs.find((s) => s.number === juz.startSurah);
             return (
               <TouchableOpacity

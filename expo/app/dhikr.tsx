@@ -396,7 +396,7 @@ export default function DhikrScreen() {
               The Prophet ﷺ said:
             </Text>
             <Text style={[styles.hadithBody, { color: theme.text }]}>
-              "His sins will be forgiven even if they are like the foam of the sea."
+              “His sins will be forgiven even if they are like the foam of the sea.”
             </Text>
             <View style={[styles.hadithDivider, { backgroundColor: theme.border }]} />
             <Text style={[styles.hadithNarrator, { color: theme.textSecondary }]}>

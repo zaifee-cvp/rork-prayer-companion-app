@@ -41,7 +41,7 @@ import {
   Square,
 } from 'lucide-react-native';
 import Constants from 'expo-constants';
-import { FileText, AlarmClock } from 'lucide-react-native';
+import { FileText, AlarmClock, Mail } from 'lucide-react-native';
 import { openExactAlarmSettings, isAndroid14OrLater } from '@/utils/notifications';
 import { useApp } from '@/providers/AppProvider';
 import Colors from '@/constants/colors';
@@ -52,6 +52,11 @@ import { AZAN_SOUNDS } from '@/constants/azan-sounds';
 
 const PRIVACY_URL = 'https://cvidspro.com/prayer-companion/privacy';
 const TERMS_URL = 'https://cvidspro.com/prayer-companion/terms';
+const SUPPORT_EMAIL = 'support@cvidspro.com';
+const STORE_SUBSCRIPTIONS_URL = Platform.select({
+  ios: 'https://apps.apple.com/account/subscriptions',
+  default: 'https://play.google.com/store/account/subscriptions',
+});
 
 type ModalType = 'city' | 'method' | 'timezone' | 'azan-sound' | null;
 
@@ -66,7 +71,7 @@ const TIMEZONES = [
 ];
 
 export default function MoreScreen() {
-  const { theme, isDark, settings, updateSettings, azanPlaying, stopAzan: handleStopAzan, playAzanPreview, restorePurchases, isRestoring } = useApp();
+  const { theme, isDark, settings, updateSettings, azanPlaying, stopAzan: handleStopAzan, playAzanPreview, restorePurchases, isRestoring, customerInfo } = useApp();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [activeModal, setActiveModal] = useState<ModalType>(null);
@@ -109,11 +114,15 @@ export default function MoreScreen() {
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
           <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>PURCHASE</Text>
           {settings.isPremium ? (
-            <View style={styles.row}>
+            <TouchableOpacity
+              style={styles.row}
+              onPress={() => Linking.openURL(customerInfo?.managementURL ?? STORE_SUBSCRIPTIONS_URL)}
+              testID="manage-subscription"
+            >
               <Crown size={18} color={Colors.gold} strokeWidth={1.8} />
-              <Text style={[styles.rowText, { color: theme.text }]}>Premium Active</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>Premium active · Manage subscription</Text>
               <Check size={16} color={Colors.primary} strokeWidth={2} />
-            </View>
+            </TouchableOpacity>
           ) : (
             <TouchableOpacity style={styles.row} onPress={() => router.push('/paywall' as any)}>
               <Crown size={18} color={Colors.gold} strokeWidth={1.8} />
@@ -272,7 +281,7 @@ export default function MoreScreen() {
               <AlarmClock size={16} color={Colors.primary} strokeWidth={1.8} />
               <View style={styles.rowContent}>
                 <Text style={[styles.rowText, { color: theme.text }]}>Exact timing</Text>
-                <Text style={[styles.rowValue, { color: theme.textTertiary }]}>Allow "Alarms & reminders" so the azan is never late</Text>
+                <Text style={[styles.rowValue, { color: theme.textTertiary }]}>Allow “Alarms & reminders” so the azan is never late</Text>
               </View>
               <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
             </TouchableOpacity>
@@ -459,6 +468,15 @@ export default function MoreScreen() {
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
           <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>ABOUT</Text>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Prayer Companion support')}`)}
+            testID="contact-support"
+          >
+            <Mail size={18} color={Colors.primary} strokeWidth={1.8} />
+            <Text style={[styles.rowText, { color: theme.text }]}>Contact support</Text>
+            <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
+          </TouchableOpacity>
           <TouchableOpacity style={styles.row} onPress={() => Linking.openURL(PRIVACY_URL)}>
             <Shield size={18} color={Colors.primary} strokeWidth={1.8} />
             <Text style={[styles.rowText, { color: theme.text }]}>Privacy Policy</Text>
