@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Platform } from 'react-native';
 import { Magnetometer, Accelerometer } from 'expo-sensors';
 
-/** Device compass heading (0-360, 0 = north) with a rough accuracy level.
+/** Device compass heading (0-360, 0 = true north once `declination` is passed) with a rough accuracy level.
  * Shared by the Qibla tab and the Home mini compass. Pass enabled=false to
  * stop the sensors (e.g. when the screen is not focused). */
 function computeTiltCompensatedHeading(
@@ -35,7 +35,7 @@ function simpleHeadingFromMag(mag: { x: number; y: number; z: number }): number 
   return (angle + 360) % 360;
 }
 
-export function useCompassHeading(enabled: boolean = true) {
+export function useCompassHeading(enabled: boolean = true, declination: number = 0) {
   const [heading, setHeading] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [accuracy, setAccuracy] = useState<'low' | 'medium' | 'high'>('low');
@@ -145,5 +145,8 @@ export function useCompassHeading(enabled: boolean = true) {
     };
   }, [retryKey, enabled]);
 
-  return { heading, error, accuracy, retry };
+  // Sensors give magnetic north; add the location's declination for true north,
+  // which is what the Qibla bearing is measured from.
+  const trueHeading = heading === null ? null : (heading + declination + 360) % 360;
+  return { heading: trueHeading, error, accuracy, retry };
 }

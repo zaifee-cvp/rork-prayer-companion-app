@@ -15,7 +15,7 @@ import { accuracyLabel, turnInstruction } from '@/components/ui/qibla-status';
 export default function QiblaSummaryCard({ onPress, style }: { onPress: () => void; style?: object }) {
   const { theme, isDark, city } = useApp();
   const focused = useIsFocused();
-  const { heading, error, accuracy } = useCompassHeading(focused);
+  const { heading, error, accuracy } = useCompassHeading(focused, city.declination);
   const qiblaAngle = useMemo(() => calculateQiblaDirection(city.lat, city.lng), [city.lat, city.lng]);
   const turn = turnInstruction(qiblaAngle, heading);
 

@@ -20,7 +20,8 @@ import QuickActions from '@/components/ui/QuickActions';
 import QiblaSummaryCard from '@/components/ui/QiblaSummaryCard';
 import PremiumCard from '@/components/ui/PremiumCard';
 import { TasbihIcon } from '@/components/home/HomeArt';
-import { formatTime, getTimeUntil, PRAYER_DISPLAY_NAMES, PrayerName } from '@/utils/prayer-times';
+import { formatTime, PRAYER_DISPLAY_NAMES, PrayerName } from '@/utils/prayer-times';
+import { useUpcomingPrayer } from '@/hooks/useUpcomingPrayer';
 
 const PRAYER_LIST: PrayerName[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -59,17 +60,7 @@ export default function HomeScreen() {
     }
   }, [isLoading, settings.onboardingComplete, settings.isPremium, checkAndTriggerReview]);
 
-  const timeUntil = useMemo(() => (nextPrayer ? getTimeUntil(nextPrayer.time, now) : null), [nextPrayer, now]);
-
-  // Elapsed share of the gap between the previous prayer and the next one.
-  const progress = useMemo(() => {
-    if (!nextPrayer || !timeUntil) return 0;
-    const idx = PRAYER_LIST.indexOf(nextPrayer.name);
-    if (idx <= 0) return timeUntil.totalSeconds > 0 ? 1 - timeUntil.totalSeconds / 3600 : 1;
-    const prevTime = prayerTimes[PRAYER_LIST[idx - 1]];
-    const total = nextPrayer.time.getTime() - prevTime.getTime();
-    return Math.max(0, Math.min(1, (now.getTime() - prevTime.getTime()) / total));
-  }, [nextPrayer, timeUntil, prayerTimes, now]);
+  const upcoming = useUpcomingPrayer();
 
   const openQuran = () => router.push((lastReadSurah ? `/quran/${lastReadSurah.number}` : '/quran') as any);
   const accent = theme.accentText;
@@ -117,11 +108,11 @@ export default function HomeScreen() {
           )}
 
           <PrayerHero
-            label={nextPrayer ? 'Next Prayer' : "Today's prayers are done"}
-            title={nextPrayer ? PRAYER_DISPLAY_NAMES[nextPrayer.name] : 'Rest well'}
-            timeLabel={nextPrayer ? formatTime(nextPrayer.time, settings.use24hFormat) : null}
-            countdown={timeUntil}
-            progress={progress}
+            label={upcoming?.isTomorrow ? 'Next Prayer · Tomorrow' : 'Next Prayer'}
+            title={upcoming ? PRAYER_DISPLAY_NAMES[upcoming.name] : '—'}
+            timeLabel={upcoming ? formatTime(upcoming.time, settings.use24hFormat) : null}
+            countdown={upcoming?.countdown ?? null}
+            progress={upcoming?.progress ?? 0}
           />
 
           <SectionCard title="Today's Prayer Times" accessory={<DateHeader date={now} hijri={hijriDate} />}>

@@ -30,11 +30,13 @@ interface PrayerRowProps {
   isNext: boolean;
   isPast: boolean;
   onPress?: () => void;
+  /** Replaces the chevron, e.g. an alert toggle. Rendered outside the row's press target. */
+  trailing?: React.ReactNode;
 }
 
 /** One timetable row: tinted icon tile, name, time, optional chevron. Sunrise is
  * styled as a time marker, not a prayer. */
-export default function PrayerRow({ name, time, isNext, isPast, onPress }: PrayerRowProps) {
+export default function PrayerRow({ name, time, isNext, isPast, onPress, trailing }: PrayerRowProps) {
   const { theme } = useApp();
   const Icon = ICONS[name];
   const accent = PRAYER_ACCENT[name];
@@ -53,11 +55,19 @@ export default function PrayerRow({ name, time, isNext, isPast, onPress }: Praye
         {PRAYER_DISPLAY_NAMES[name]}
       </Text>
       <Text style={[styles.time, { color: timeColor }, isNext && styles.bold]}>{time}</Text>
-      {onPress ? <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.6} /> : null}
+      {onPress && !trailing ? <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.6} /> : null}
     </View>
   );
 
   const a11y = `${PRAYER_DISPLAY_NAMES[name]} ${time}${isNext ? ', next' : ''}`;
+  if (trailing) {
+    return (
+      <View style={styles.withTrailing}>
+        <View style={styles.flexRow} accessible accessibilityLabel={a11y}>{content}</View>
+        {trailing}
+      </View>
+    );
+  }
   if (!onPress) {
     return (
       <View accessible accessibilityLabel={a11y}>
@@ -87,4 +97,6 @@ const styles = StyleSheet.create({
   marker: { fontSize: 15 },
   time: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.regular, letterSpacing: -0.2, fontVariant: ['tabular-nums'] },
   bold: { fontWeight: fw.bold },
+  withTrailing: { flexDirection: 'row' as const, alignItems: 'center', gap: 4 },
+  flexRow: { flex: 1 },
 });
