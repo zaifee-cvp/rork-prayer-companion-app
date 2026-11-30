@@ -375,8 +375,13 @@ const styles = StyleSheet.create({
   },
   dateRow: {
     flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     justifyContent: 'space-between',
     alignItems: 'center',
+    // Wraps the Hijri date onto its own line when both don't fit
+    // (narrow phones, larger system font sizes) instead of colliding.
+    columnGap: 12,
+    rowGap: 4,
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingTop: 16,
     marginBottom: 24,
