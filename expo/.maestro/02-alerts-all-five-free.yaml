@@ -1,0 +1,25 @@
+appId: net.cvidsproductions.prayercompanion
+name: Free plan can turn on alerts for all five prayers (no paywall)
+tags: [smoke, notifications]
+---
+- launchApp:
+    clearState: true
+- tapOn: { id: "onboarding-skip" }
+- tapOn: "Prayer"
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- tapOn: { id: "alert-fajr" }
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- tapOn: { id: "alert-dhuhr" }
+- tapOn: { id: "alert-asr" }
+- tapOn: { id: "alert-maghrib" }
+- tapOn: { id: "alert-isha" }
+- assertNotVisible: "Unlock Premium"
+- assertVisible: "Alerts: .*Fajr.*Dhuhr.*Asr.*Maghrib.*Isha.*"

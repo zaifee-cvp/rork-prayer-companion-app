@@ -4,6 +4,7 @@ import * as IntentLauncher from 'expo-intent-launcher';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { PrayerTimesResult, PrayerName, PRAYER_DISPLAY_NAMES } from '@/utils/prayer-times';
+import { t } from '@/i18n';
 
 /**
  * Local prayer notifications.
@@ -37,13 +38,13 @@ Notifications.setNotificationHandler({
 async function ensureAndroidChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL_REMINDER, {
-    name: 'Prayer reminders',
+    name: t('notif.channelReminders'),
     importance: Notifications.AndroidImportance.HIGH,
     sound: 'default',
     vibrationPattern: [0, 250, 250, 250],
   });
   await Notifications.setNotificationChannelAsync(CHANNEL_AZAN, {
-    name: 'Azan (call to prayer)',
+    name: t('notif.channelAzan'),
     importance: Notifications.AndroidImportance.MAX,
     sound: AZAN_SOUND_FILE,
     vibrationPattern: [0, 500, 250, 500],
@@ -106,11 +107,11 @@ export async function requestExactAlarmPermissionOnce(): Promise<void> {
     return;
   }
   Alert.alert(
-    'Exact prayer times',
-    'Android delays notifications by several minutes unless "Alarms & reminders" is allowed for Prayer Companion. Allow it so the azan arrives on time.',
+    t('notif.exactTitle'),
+    t('notif.exactBody'),
     [
-      { text: 'Not now', style: 'cancel' },
-      { text: 'Open settings', onPress: () => { openExactAlarmSettings(); } },
+      { text: t('notif.notNow'), style: 'cancel' },
+      { text: t('notif.openSettings'), onPress: () => { openExactAlarmSettings(); } },
     ],
   );
 }
@@ -150,8 +151,8 @@ function buildRequests(params: ScheduleParams): Pending[] {
             fireAt,
             request: {
               content: {
-                title: `${displayName} in ${reminderMinutes} minutes`,
-                body: `Prepare for ${displayName}. Time to make wudu.`,
+                title: t('notif.reminderTitle', { prayer: displayName, minutes: reminderMinutes }),
+                body: t('notif.reminderBody', { prayer: displayName }),
                 data: { type: 'prayer-reminder', prayer, fireAt },
                 sound: 'default',
               },
@@ -172,8 +173,8 @@ function buildRequests(params: ScheduleParams): Pending[] {
             fireAt,
             request: {
               content: {
-                title: `${displayName} — Allahu Akbar`,
-                body: `It is time for ${displayName} prayer.`,
+                title: t('notif.azanTitle', { prayer: displayName }),
+                body: t('notif.azanBody', { prayer: displayName }),
                 data: { type: 'azan', prayer, fireAt },
                 sound: AZAN_SOUND_FILE,
               },

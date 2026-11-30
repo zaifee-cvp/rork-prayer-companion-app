@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from '@/components/ui/DirectionalIcons';
 import { useApp } from '@/providers/AppProvider';
 import { formatCityLabel } from '@/utils/location';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
@@ -13,6 +13,7 @@ import { usePrayerTimesFor } from '@/hooks/usePrayerTimesFor';
 import { firstOfMonth } from '@/utils/redesign-helpers';
 import { formatTime, PrayerName } from '@/utils/prayer-times';
 
+import { t } from '@/i18n';
 const MONTH_COLS: { key: PrayerName; label: string }[] = [
   { key: 'fajr', label: 'Fajr' }, { key: 'dhuhr', label: 'Dhuhr' }, { key: 'asr', label: 'Asr' },
   { key: 'maghrib', label: 'Magh' }, { key: 'isha', label: 'Isha' },
@@ -46,11 +47,11 @@ export default function MonthlyTimetableScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <View style={[styles.header, { paddingTop: insets.top + space.xs }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.navBtn} accessibilityRole="button" accessibilityLabel="Back" testID="monthly-back">
+        <TouchableOpacity onPress={() => router.back()} style={styles.navBtn} accessibilityRole="button" accessibilityLabel={t('monthly.back')} testID="monthly-back">
           <ChevronLeft size={24} color={theme.text} strokeWidth={2} />
         </TouchableOpacity>
         <View style={styles.headText}>
-          <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">Monthly Timetable</Text>
+          <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">{t('monthly.monthlyTimetable')}</Text>
           <Text style={[styles.sub, { color: theme.textSecondary }]}>{formatCityLabel(city)}</Text>
         </View>
       </View>
@@ -58,21 +59,21 @@ export default function MonthlyTimetableScreen() {
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + space.xxl }]} showsVerticalScrollIndicator={false}>
         <PremiumGate
           locked={!settings.isPremium}
-          message="Unlock the monthly timetable"
-          description="Every day's prayer times for the whole month, at a glance."
+          message={t('monthly.unlockTheMonthlyTimetable')}
+          description={t('monthly.everyDaySPrayerTimes')}
         >
           <SectionCard>
             <View style={styles.monthNav}>
-              <TouchableOpacity onPress={() => setMonthOffset((p) => p - 1)} style={styles.navBtn} accessibilityRole="button" accessibilityLabel="Previous month">
+              <TouchableOpacity onPress={() => setMonthOffset((p) => p - 1)} style={styles.navBtn} accessibilityRole="button" accessibilityLabel={t('monthly.previousMonth')}>
                 <ChevronLeft size={20} color={theme.accentText} strokeWidth={2} />
               </TouchableOpacity>
               <Text style={[styles.monthLabel, { color: theme.text }]}>{monthly.label}</Text>
-              <TouchableOpacity onPress={() => setMonthOffset((p) => p + 1)} style={styles.navBtn} accessibilityRole="button" accessibilityLabel="Next month">
+              <TouchableOpacity onPress={() => setMonthOffset((p) => p + 1)} style={styles.navBtn} accessibilityRole="button" accessibilityLabel={t('monthly.nextMonth')}>
                 <ChevronRight size={20} color={theme.accentText} strokeWidth={2} />
               </TouchableOpacity>
             </View>
             <View style={[styles.mRow, styles.mHeader, { borderBottomColor: theme.border }]}>
-              <Text style={[styles.mDay, styles.mHeadText, { color: theme.textSecondary }]} maxFontSizeMultiplier={1.3}>Day</Text>
+              <Text style={[styles.mDay, styles.mHeadText, { color: theme.textSecondary }]} maxFontSizeMultiplier={1.3}>{t('monthly.day')}</Text>
               {MONTH_COLS.map((col) => (
                 <Text key={col.key} style={[styles.mCell, styles.mHeadText, { color: theme.textSecondary }]} maxFontSizeMultiplier={1.3}>{col.label}</Text>
               ))}

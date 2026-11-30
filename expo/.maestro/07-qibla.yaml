@@ -1,0 +1,14 @@
+appId: net.cvidsproductions.prayercompanion
+name: Qibla screen shows bearing, distance and tips (move the phone to see the dial turn)
+tags: [device]
+---
+- launchApp
+- tapOn: "Qibla"
+- assertVisible: "to the Kaaba"
+- assertVisible: "Distance to the Kaaba.*"
+- tapOn: { id: "qibla-tips" }
+- assertVisible: "Hold the phone flat, screen facing up."
+- extendedWaitUntil:
+    notVisible: "Starting compass…"
+    timeout: 10000
+- assertNotVisible: "Compass unavailable"

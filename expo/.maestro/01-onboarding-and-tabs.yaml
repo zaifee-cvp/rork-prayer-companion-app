@@ -1,0 +1,35 @@
+appId: net.cvidsproductions.prayercompanion
+name: Onboarding from a fresh install, then every tab
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Prayer Companion: Quran & Qibla"
+- tapOn:
+    id: "onboarding-next"
+- tapOn: "Search cities..."
+- inputText: "Singapore"
+- hideKeyboard
+- tapOn: "Singapore"
+- repeat:
+    times: 4
+    commands:
+      - tapOn:
+          id: "onboarding-next"
+      - runFlow:
+          when:
+            visible: "Allow"
+          commands:
+            - tapOn: "Allow"
+- assertVisible: "Next Prayer.*"
+- tapOn: "Prayer"
+- assertVisible: "Prayer Times"
+- tapOn: "Qibla"
+- assertVisible:
+    id: "qibla-tips"
+- tapOn: "Quran"
+- assertVisible: "Al-Fatiha"
+- tapOn: "More"
+- assertVisible: "Settings"
+- tapOn: "Home"
+- assertVisible: "Next Prayer.*"

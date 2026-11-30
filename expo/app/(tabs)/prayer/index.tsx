@@ -2,7 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { ChevronLeft, ChevronRight, Bell, BellOff, SlidersHorizontal, CalendarDays, Crown } from 'lucide-react-native';
+import { Bell, BellOff, SlidersHorizontal, CalendarDays, Crown } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from '@/components/ui/DirectionalIcons';
 import { useApp } from '@/providers/AppProvider';
 import { formatCityLabel } from '@/utils/location';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
@@ -21,6 +22,7 @@ import {
   CALCULATION_METHODS,
 } from '@/utils/prayer-times';
 
+import { t } from '@/i18n';
 const PRAYER_LIST: PrayerName[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
 export default function PrayerScreen() {
@@ -60,7 +62,7 @@ export default function PrayerScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">Prayer Times</Text>
+        <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">{t('prayer.prayerTimes')}</Text>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>{formatCityLabel(city)}</Text>
       </View>
 
@@ -77,7 +79,7 @@ export default function PrayerScreen() {
 
       <SectionCard style={styles.dayCard}>
         <View style={styles.dayNav}>
-          <TouchableOpacity onPress={() => setDayOffset((d) => d - 1)} style={styles.navBtn} accessibilityRole="button" accessibilityLabel="Previous day">
+          <TouchableOpacity onPress={() => setDayOffset((d) => d - 1)} style={styles.navBtn} accessibilityRole="button" accessibilityLabel={t('prayer.previousDay')}>
             <ChevronLeft size={22} color={theme.accentText} strokeWidth={2} />
           </TouchableOpacity>
           <View style={styles.dayText} accessible accessibilityLabel={`${dayLabel}, ${dayDate}, ${dayHijri}`}>
@@ -85,13 +87,13 @@ export default function PrayerScreen() {
             <Text style={[styles.daySub, { color: theme.textSecondary }]}>{dayDate}</Text>
             <Text style={[styles.daySub, { color: theme.textSecondary }]}>{dayHijri}</Text>
           </View>
-          <TouchableOpacity onPress={() => setDayOffset((d) => d + 1)} style={styles.navBtn} accessibilityRole="button" accessibilityLabel="Next day">
+          <TouchableOpacity onPress={() => setDayOffset((d) => d + 1)} style={styles.navBtn} accessibilityRole="button" accessibilityLabel={t('prayer.nextDay')}>
             <ChevronRight size={22} color={theme.accentText} strokeWidth={2} />
           </TouchableOpacity>
         </View>
         {dayOffset !== 0 && (
           <TouchableOpacity onPress={() => setDayOffset(0)} style={[styles.todayBtn, { backgroundColor: theme.active }]} accessibilityRole="button">
-            <Text style={[styles.todayText, { color: theme.accentText }]}>Back to today</Text>
+            <Text style={[styles.todayText, { color: theme.accentText }]}>{t('prayer.backToToday')}</Text>
           </TouchableOpacity>
         )}
 
@@ -143,7 +145,7 @@ export default function PrayerScreen() {
           testID="prayer-monthly"
         >
           <CalendarDays size={18} color={theme.accentText} strokeWidth={1.8} />
-          <Text style={[styles.methodTitle, styles.flex, { color: theme.text }]}>Monthly timetable</Text>
+          <Text style={[styles.methodTitle, styles.flex, { color: theme.text }]}>{t('prayer.monthlyTimetable')}</Text>
           {!settings.isPremium && <Crown size={16} color={Colors.gold} strokeWidth={1.8} />}
           <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.6} />
         </TouchableOpacity>

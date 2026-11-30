@@ -7,6 +7,7 @@ import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import { space, touch, screenPadding } from '@/constants/layout';
 import { HeaderDecor, MosqueLogo } from '@/components/home/HomeArt';
 
+import { t } from '@/i18n';
 interface AppHeaderProps {
   topInset: number;
   onNotifications: () => void;
@@ -32,7 +33,7 @@ export default function AppHeader({ topInset, onNotifications, onSettings, onLoc
         <View style={styles.brand}>
           <MosqueLogo size={36} color={theme.accentText} />
           <View style={styles.brandText}>
-            <Text style={[styles.name, { color: theme.text }]} accessibilityRole="header">Prayer Companion</Text>
+            <Text style={[styles.name, { color: theme.text }]} accessibilityRole="header">{t('appHeader.prayerCompanion')}</Text>
             <TouchableOpacity
               onPress={onLocation}
               activeOpacity={0.7}
@@ -49,10 +50,10 @@ export default function AppHeader({ topInset, onNotifications, onSettings, onLoc
           </View>
         </View>
         <View style={styles.icons}>
-          <TouchableOpacity onPress={onNotifications} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="Notification settings">
+          <TouchableOpacity onPress={onNotifications} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={t('appHeader.notificationSettings')}>
             <Bell size={22} color={theme.text} strokeWidth={1.8} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={onSettings} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel="Settings">
+          <TouchableOpacity onPress={onSettings} style={styles.iconBtn} accessibilityRole="button" accessibilityLabel={t('appHeader.settings')}>
             <Settings size={22} color={theme.text} strokeWidth={1.8} />
           </TouchableOpacity>
         </View>

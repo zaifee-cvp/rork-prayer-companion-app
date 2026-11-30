@@ -5,7 +5,7 @@ Not legal advice. Status as researched on 30 Nov 2026. "Unverified" means no wri
 | Content | Source in app | Licence / terms found | Commercial use | Status |
 |---|---|---|---|---|
 | Quran Arabic text, verse numbers | `api.quran.com/api/v4` (legacy, unauthenticated) | Quran Foundation Developer Terms (updated 19 Nov 2026) | Allowed, including subscriptions and freemium; content must not be modified, sold or redistributed as data | **Risk:** QF now documents an OAuth2 client-credentials API whose credentials belong on a backend; the app still calls the legacy endpoint. No shutdown date published. |
-| Quran translations (49) | same API | Covered by QF terms as QF content, but licensing varies by translation edition | Per edition; QF advises checking with rights holders for print/downloads | **Unverified per translation** (e.g. Saheeh International, Abdel Haleem, Taqi Usmani are copyrighted works) |
+| Quran translations (48) | same API | Covered by QF terms as QF content, but licensing varies by translation edition | Per edition; QF advises checking with rights holders for print/downloads | **Unverified per translation** (e.g. Saheeh International, Abdel Haleem, Taqi Usmani are copyrighted works) |
 | Transliteration | same API (word fields) | QF terms | as above | OK under QF terms |
 | Caching | AsyncStorage, 7 days | QF: general content may be cached at most 1 week; longer offline copies only via QF "Content Sync" | | **Compliant** after this batch (expired entries are deleted) |
 | Attribution | Settings > About | QF requires credit in a reasonably accessible place | | **Done**: "Quran text and translations: Quran.com (Quran Foundation)" |
@@ -27,6 +27,11 @@ Quran Foundation states the APIs are free, with no per-request, subscription or 
    - **B. Bundled text (fully offline):** ship Tanzil Uthmani text (verbatim copying allowed with attribution and a link to tanzil.net; changing it not allowed) and license 2–4 translations directly. Fewer translations, zero dependency.
 3. Email mp3quran.net (mp3quran.net@gmail.com) for written confirmation that a paid app may play stations from its public radio directory.
 4. Keep a `CREDITS` list in Settings for every source.
+
+5. Malaysia: KDN requires approval for publishing Quran text digitally (including apps) and JAKIM approval for translations. Apply, or leave Malaysia out of the store countries until approved. Details and source in EMAIL_DRAFTS.md note 6.
+
+## Permission requests
+Drafts for mp3quran.net, Saheeh International, Oxford University Press (Abdel Haleem), JAKIM (Basmeih) and KFGQPC (Indonesian) are in `EMAIL_DRAFTS.md`. Not sent.
 
 ## What Claude did not do
 No accounts were created and no permission requests were sent on your behalf.

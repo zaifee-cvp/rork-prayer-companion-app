@@ -201,3 +201,13 @@ test('Umm al-Qura: Isha 90 min after Maghrib, 120 min in Ramadan', () => {
   assert.equal(mins(ram.maghrib, ram.isha), 120);
   assert.equal(mins(norm.maghrib, norm.isha), 90);
 });
+
+test('Qibla: Makkah entry counts as at the Kaaba (no turn instruction); Jeddah does not', () => {
+  const at = (name: string) => {
+    const c = cities.find((x) => x.name === name)!;
+    return calculateDistance(c.lat, c.lng, 21.4225, 39.8262) < 1;
+  };
+  assert.equal(at('Makkah'), true);
+  assert.equal(at('Jeddah'), false);
+  assert.equal(at('Madinah'), false);
+});

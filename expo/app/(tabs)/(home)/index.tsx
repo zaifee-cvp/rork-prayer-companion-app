@@ -2,7 +2,8 @@ import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { BookOpen, Compass, Radio, ChevronRight, Volume2, Square } from 'lucide-react-native';
+import { BookOpen, Compass, Radio, Volume2, Square } from 'lucide-react-native';
+import { ChevronRight } from '@/components/ui/DirectionalIcons';
 import { useApp } from '@/providers/AppProvider';
 import { useReview } from '@/providers/ReviewProvider';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
@@ -23,6 +24,7 @@ import { formatTime, PRAYER_DISPLAY_NAMES, PrayerName } from '@/utils/prayer-tim
 import { useUpcomingPrayer } from '@/hooks/useUpcomingPrayer';
 import { calculateQiblaDirection } from '@/utils/qibla';
 
+import { t } from '@/i18n';
 const PRAYER_LIST: PrayerName[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
 export default function HomeScreen() {
@@ -111,13 +113,13 @@ export default function HomeScreen() {
               onPress={handleStopAzan}
               activeOpacity={0.7}
               accessibilityRole="button"
-              accessibilityLabel="Azan playing. Tap to stop"
+              accessibilityLabel={t('home.azanPlayingTapToStop')}
               testID="azan-banner"
             >
               <Volume2 size={18} color={accent} strokeWidth={1.8} />
               <View style={styles.flex}>
-                <Text style={[styles.bannerTitle, { color: theme.text }]}>Azan playing</Text>
-                <Text style={[styles.bannerSub, { color: theme.textSecondary }]}>Tap to stop</Text>
+                <Text style={[styles.bannerTitle, { color: theme.text }]}>{t('home.azanPlaying')}</Text>
+                <Text style={[styles.bannerSub, { color: theme.textSecondary }]}>{t('home.tapToStop')}</Text>
               </View>
               <Square size={16} color={theme.dangerText} strokeWidth={2} />
             </TouchableOpacity>

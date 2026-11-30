@@ -1,0 +1,5 @@
+# Maestro native UI tests for Prayer Companion. Run: maestro test .maestro/
+flows:
+  - "*.yaml"
+excludeTags:
+  - manual

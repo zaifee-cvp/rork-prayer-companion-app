@@ -1,0 +1,19 @@
+appId: net.cvidsproductions.prayercompanion
+name: Live radio plays, change station, stop
+tags: [radio, device, network]
+---
+- launchApp
+- tapOn: { id: "quick-radio" }
+- assertVisible: "Short recitations (Tarateel)"
+- tapOn: "Start Listening"
+- extendedWaitUntil:
+    visible: "LIVE"
+    timeout: 20000
+- tapOn: { id: "radio-change-station" }
+- tapOn: "Mishary Alafasy"
+- extendedWaitUntil:
+    visible: "LIVE"
+    timeout: 20000
+- assertVisible: "Mishary Alafasy"
+- tapOn: "Stop Listening"
+- assertVisible: "Start Listening"

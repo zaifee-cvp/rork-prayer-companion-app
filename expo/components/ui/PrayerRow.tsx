@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { ChevronRight, Sunrise, Sun, CloudSun, Sunset, Moon } from 'lucide-react-native';
+import { Sunrise, Sun, CloudSun, Sunset, Moon } from 'lucide-react-native';
+import { ChevronRight } from '@/components/ui/DirectionalIcons';
 import { useApp } from '@/providers/AppProvider';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import { radius, space, touch } from '@/constants/layout';

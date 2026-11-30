@@ -9,6 +9,7 @@ import EmptySearch from '@/components/EmptySearch';
 import { locateOnce, isValidCoordinate, formatCoordinate } from '@/utils/location';
 import { touch } from '@/constants/layout';
 
+import { t } from '@/i18n';
 interface CityPickerModalProps {
   visible: boolean;
   onClose: () => void;
@@ -70,9 +71,9 @@ export default function CityPickerModal({ visible, onClose }: CityPickerModalPro
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
       <View style={[styles.root, { backgroundColor: theme.background }]}>
         <View style={[styles.header, { borderBottomColor: theme.border }]}>
-          <Text style={[styles.title, { color: theme.text }]}>Select City</Text>
+          <Text style={[styles.title, { color: theme.text }]}>{t('cityPickerModal.selectCity')}</Text>
           <TouchableOpacity onPress={close} hitSlop={12} accessibilityRole="button">
-            <Text style={[styles.done, { color: theme.accentText }]}>Done</Text>
+            <Text style={[styles.done, { color: theme.accentText }]}>{t('cityPickerModal.done')}</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.locBlock}>
@@ -81,7 +82,7 @@ export default function CityPickerModal({ visible, onClose }: CityPickerModalPro
             onPress={useMyLocation}
             disabled={locating}
             accessibilityRole="button"
-            accessibilityLabel="Use my location"
+            accessibilityLabel={t('cityPickerModal.useMyLocation')}
             testID="use-my-location"
           >
             {locating ? <ActivityIndicator color={theme.accentText} /> : <Navigation2 size={18} color={theme.accentText} strokeWidth={2} />}
@@ -100,7 +101,7 @@ export default function CityPickerModal({ visible, onClose }: CityPickerModalPro
           {message && (
             <Text style={[styles.message, { color: theme.textSecondary }]}>
               {message.text}
-              {message.settings ? <Text style={{ color: theme.accentText }} onPress={() => Linking.openSettings()}>  Open Settings</Text> : null}
+              {message.settings ? <Text style={{ color: theme.accentText }} onPress={() => Linking.openSettings()}>  {t('cityPickerModal.openSettings')}</Text> : null}
             </Text>
           )}
           <TouchableOpacity
@@ -110,38 +111,38 @@ export default function CityPickerModal({ visible, onClose }: CityPickerModalPro
             accessibilityState={{ expanded: manualOpen }}
             testID="enter-coordinates"
           >
-            <Text style={[styles.manualToggleText, { color: theme.text }]}>Enter coordinates</Text>
+            <Text style={[styles.manualToggleText, { color: theme.text }]}>{t('cityPickerModal.enterCoordinates')}</Text>
             {manualOpen ? <ChevronUp size={16} color={theme.textTertiary} /> : <ChevronDown size={16} color={theme.textTertiary} />}
           </TouchableOpacity>
           {manualOpen && (
             <View style={styles.manual}>
               <View style={styles.manualRow}>
                 <View style={styles.flex1}>
-                  <Text style={[styles.label, { color: theme.textSecondary }]}>Latitude</Text>
-                  <TextInput style={[styles.input, { color: theme.text, backgroundColor: theme.surfaceSecondary }]} value={latText} onChangeText={setLatText} keyboardType="numbers-and-punctuation" placeholder="e.g. 3.595" placeholderTextColor={theme.textTertiary} accessibilityLabel="Latitude" testID="lat-input" />
+                  <Text style={[styles.label, { color: theme.textSecondary }]}>{t('cityPickerModal.latitude')}</Text>
+                  <TextInput style={[styles.input, { color: theme.text, backgroundColor: theme.surfaceSecondary }]} value={latText} onChangeText={setLatText} keyboardType="numbers-and-punctuation" placeholder={t('cityPickerModal.eG3595')} placeholderTextColor={theme.textTertiary} accessibilityLabel={t('cityPickerModal.latitude')} testID="lat-input" />
                 </View>
                 <View style={styles.flex1}>
-                  <Text style={[styles.label, { color: theme.textSecondary }]}>Longitude</Text>
-                  <TextInput style={[styles.input, { color: theme.text, backgroundColor: theme.surfaceSecondary }]} value={lngText} onChangeText={setLngText} keyboardType="numbers-and-punctuation" placeholder="e.g. 98.672" placeholderTextColor={theme.textTertiary} accessibilityLabel="Longitude" testID="lng-input" />
+                  <Text style={[styles.label, { color: theme.textSecondary }]}>{t('cityPickerModal.longitude')}</Text>
+                  <TextInput style={[styles.input, { color: theme.text, backgroundColor: theme.surfaceSecondary }]} value={lngText} onChangeText={setLngText} keyboardType="numbers-and-punctuation" placeholder={t('cityPickerModal.eG98672')} placeholderTextColor={theme.textTertiary} accessibilityLabel={t('cityPickerModal.longitude')} testID="lng-input" />
                 </View>
               </View>
-              <Text style={[styles.label, { color: theme.textSecondary }]}>Place name (optional)</Text>
-              <TextInput style={[styles.input, { color: theme.text, backgroundColor: theme.surfaceSecondary }]} value={nameText} onChangeText={setNameText} placeholder="e.g. Medan" placeholderTextColor={theme.textTertiary} accessibilityLabel="Place name" testID="place-input" />
+              <Text style={[styles.label, { color: theme.textSecondary }]}>{t('cityPickerModal.placeNameOptional')}</Text>
+              <TextInput style={[styles.input, { color: theme.text, backgroundColor: theme.surfaceSecondary }]} value={nameText} onChangeText={setNameText} placeholder={t('cityPickerModal.eGMedan')} placeholderTextColor={theme.textTertiary} accessibilityLabel={t('cityPickerModal.placeName')} testID="place-input" />
               <TouchableOpacity style={[styles.saveBtn, { backgroundColor: Colors.primaryFill }]} onPress={saveManual} accessibilityRole="button" testID="save-coordinates">
-                <Text style={styles.saveText}>Save location</Text>
+                <Text style={styles.saveText}>{t('cityPickerModal.saveLocation')}</Text>
               </TouchableOpacity>
             </View>
           )}
-          <Text style={[styles.listHead, { color: theme.textTertiary }]}>OR CHOOSE A CITY</Text>
+          <Text style={[styles.listHead, { color: theme.textTertiary }]}>{t('cityPickerModal.orChooseACity')}</Text>
         </View>
         <View style={[styles.search, { backgroundColor: theme.surfaceSecondary }]}>
           <TextInput
             style={[styles.searchInput, { color: theme.text }]}
-            placeholder="Search cities..."
+            placeholder={t('cityPickerModal.searchCities')}
             placeholderTextColor={theme.textTertiary}
             value={search}
             onChangeText={setSearch}
-            accessibilityLabel="Search cities"
+            accessibilityLabel={t('cityPickerModal.searchCities2')}
           />
         </View>
         <FlatList
@@ -153,7 +154,7 @@ export default function CityPickerModal({ visible, onClose }: CityPickerModalPro
               <EmptySearch
                 query={search}
                 noun="city"
-                hint="Not listed? Use my location or enter coordinates above."
+                hint={t('cityPickerModal.notListedUseMyLocation')}
               />
             ) : null
           }

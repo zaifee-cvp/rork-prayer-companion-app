@@ -1,7 +1,16 @@
 import { gregorianToHijri } from './hijri';
 export interface CalculationMethod {
   name: string;
-  params: { fajr: number; isha: number; ishaMinutes?: number; maghrib?: number };
+  params: {
+    fajr: number;
+    isha: number;
+    ishaMinutes?: number;
+    maghrib?: number;
+    /** Minutes added to the computed time by the method itself (e.g. Moonsighting Committee). */
+    methodMinutes?: Partial<Record<'sunrise' | 'dhuhr' | 'asr' | 'maghrib', number>>;
+    /** Moonsighting Committee seasonal twilight (Fajr/Isha bounded by season and latitude). */
+    seasonal?: boolean;
+  };
 }
 
 export const CALCULATION_METHODS: Record<string, CalculationMethod> = {
@@ -16,7 +25,14 @@ export const CALCULATION_METHODS: Record<string, CalculationMethod> = {
   Turkey: { name: 'Diyanet, Turkey', params: { fajr: 18, isha: 17 } },
   France: { name: 'UOIF, France', params: { fajr: 12, isha: 12 } },
   Kemenag: { name: 'Kemenag, Indonesia', params: { fajr: 20, isha: 18 } },
-  Dubai: { name: 'UAE (GAIAE)', params: { fajr: 18.2, isha: 18.2 } },
+  // GAIAE publishes precautionary minutes: sunrise -3, dhuhr/asr/maghrib +3.
+  Dubai: { name: 'UAE (GAIAE)', params: { fajr: 18.2, isha: 18.2, methodMinutes: { sunrise: -3, dhuhr: 3, asr: 3, maghrib: 3 } } },
+  Kuwait: { name: 'Kuwait', params: { fajr: 18, isha: 17.5 } },
+  Qatar: { name: 'Qatar', params: { fajr: 18, isha: 0, ishaMinutes: 90 } },
+  MoonsightingCommittee: {
+    name: 'Moonsighting Committee (UK, North America)',
+    params: { fajr: 18, isha: 18, seasonal: true, methodMinutes: { dhuhr: 5, maghrib: 3 } },
+  },
 };
 
 export type PrayerName = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
@@ -74,6 +90,31 @@ function asrTime(factor: number, lat: number, decl: number): number {
   return acos((sin(a) - sin(lat) * sin(decl)) / (cos(lat) * cos(decl))) / 15;
 }
 
+function dayOfYear(year: number, month: number, day: number): number {
+  return Math.round((Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 1)) / 86400000) + 1;
+}
+
+/** Days since the winter solstice of the location's hemisphere (Moonsighting Committee). */
+function daysSinceSolstice(doy: number, year: number, lat: number): number {
+  const daysInYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 366 : 365;
+  if (lat >= 0) {
+    const d = doy + 10;
+    return d >= daysInYear ? d - daysInYear : d;
+  }
+  const d = doy - (daysInYear === 366 ? 173 : 172);
+  return d < 0 ? d + daysInYear : d;
+}
+
+/** Piecewise-linear seasonal adjustment in minutes (Moonsighting Committee). */
+function seasonalMinutes(a: number, b: number, c: number, d: number, dyy: number): number {
+  if (dyy < 91) return a + ((b - a) / 91) * dyy;
+  if (dyy < 137) return b + ((c - b) / 46) * (dyy - 91);
+  if (dyy < 183) return c + ((d - c) / 46) * (dyy - 137);
+  if (dyy < 229) return d + ((c - d) / 46) * (dyy - 183);
+  if (dyy < 275) return c + ((b - c) / 46) * (dyy - 229);
+  return b + ((a - b) / 91) * (dyy - 275);
+}
+
 export function calculatePrayerTimes(
   date: Date,
   lat: number,
@@ -89,43 +130,75 @@ export function calculatePrayerTimes(
   const month = date.getMonth() + 1;
   const day = date.getDate();
 
-  const jd = julianDate(year, month, day);
-  const { declination, equationOfTime } = sunPosition(jd);
+  // Sun position is evaluated at each prayer's own time (two refinement passes),
+  // not once per day, so times stay within a minute of reference implementations
+  // at high latitudes too. Times are first found in local solar time, then shifted
+  // to clock time.
+  const jdBase = julianDate(year, month, day) - lng / (15 * 24);
+  const sun = (t: number) => sunPosition(jdBase + t / 24);
+  const midDay = (t: number) => fixHour(12 - sun(t).equationOfTime);
+  const angleTime = (angle: number, t: number, before: boolean) => {
+    const T = hourAngle(lat, sun(t).declination, angle);
+    return midDay(t) + (before ? -T : T);
+  };
+  const asrFactor = madhab === 'hanafi' ? 2 : 1;
+  const maghribAngle = method.params.maghrib ?? 0.833;
+  const useIshaAngle = !method.params.ishaMinutes;
 
-  const transit = 12 + timezoneOffset - lng / 15 - equationOfTime;
-
-  const dhuhr = transit + (adjustments['dhuhr'] || 0) / 60;
-  const sunrise = transit - hourAngle(lat, declination, 0.833) + (adjustments['sunrise'] || 0) / 60;
-  const maghrib = transit + hourAngle(lat, declination, method.params.maghrib ?? 0.833) + (adjustments['maghrib'] || 0) / 60;
-
-  let fajr = transit - hourAngle(lat, declination, method.params.fajr) + (adjustments['fajr'] || 0) / 60;
+  let g = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, maghrib: 18, isha: 18 };
+  for (let pass = 0; pass < 2; pass++) {
+    g = {
+      fajr: angleTime(method.params.fajr, isNaN(g.fajr) ? 5 : g.fajr, true),
+      sunrise: angleTime(0.833, g.sunrise, true),
+      dhuhr: midDay(g.dhuhr),
+      asr: midDay(g.asr) + asrTime(asrFactor, lat, sun(g.asr).declination),
+      maghrib: angleTime(maghribAngle, g.maghrib, false),
+      isha: useIshaAngle ? angleTime(method.params.isha, isNaN(g.isha) ? 18 : g.isha, false) : g.maghrib,
+    };
+  }
+  const shift = timezoneOffset - lng / 15;
+  const sunrise = g.sunrise + shift;
+  const dhuhr = g.dhuhr + shift;
+  const asr = g.asr + shift;
+  const maghrib = g.maghrib + shift;
+  let fajr = g.fajr + shift;
   let isha: number;
 
   if (method.params.ishaMinutes) {
     // Umm al-Qura: Isha is 90 minutes after Maghrib, 120 minutes during Ramadan.
     const ishaMinutes = methodKey === 'Makkah' && gregorianToHijri(date).month === 9 ? 120 : method.params.ishaMinutes;
-    isha = maghrib + ishaMinutes / 60 + (adjustments['isha'] || 0) / 60;
+    isha = maghrib + ishaMinutes / 60;
   } else {
-    isha = transit + hourAngle(lat, declination, method.params.isha) + (adjustments['isha'] || 0) / 60;
+    isha = g.isha + shift;
   }
 
-  const asrFactor = madhab === 'hanafi' ? 2 : 1;
-  const asr = transit + asrTime(asrFactor, lat, declination) + (adjustments['asr'] || 0) / 60;
-
-  if (lat > 48 || lat < -48) {
-    const nightPortion = getNightPortion(highLatRule, method.params.fajr);
-    const nightTime = 24 - (maghrib - sunrise);
-
-    if (isNaN(fajr) || fajr > sunrise) {
-      fajr = sunrise - nightPortion * nightTime;
+  // High-latitude rule (same convention as adhan/PrayTimes): Fajr is never earlier
+  // than sunrise minus the night portion, Isha never later than maghrib plus it,
+  // and either one falls back to that bound when the sun does not reach the angle.
+  const night = 24 - (maghrib - sunrise);
+  let safeFajr: number;
+  let safeIsha: number;
+  if (method.params.seasonal) {
+    // Moonsighting Committee: seasonal bounds; above 55 degrees, 1/7 of the night.
+    const L = Math.abs(lat);
+    const dyy = daysSinceSolstice(dayOfYear(year, month, day), year, lat);
+    if (L >= 55) {
+      safeFajr = sunrise - night / 7;
+      safeIsha = maghrib + night / 7;
+    } else {
+      safeFajr = sunrise - seasonalMinutes(75 + (28.65 / 55) * L, 75 + (19.44 / 55) * L, 75 + (32.74 / 55) * L, 75 + (48.1 / 55) * L, dyy) / 60;
+      safeIsha = maghrib + seasonalMinutes(75 + (25.6 / 55) * L, 75 + (2.05 / 55) * L, 75 - (9.21 / 55) * L, 75 + (6.14 / 55) * L, dyy) / 60;
     }
-    if (isNaN(isha) || isha < maghrib) {
-      const ishaPortion = method.params.ishaMinutes
-        ? 0.5
-        : getNightPortion(highLatRule, method.params.isha);
-      isha = maghrib + ishaPortion * nightTime;
-    }
+  } else {
+    safeFajr = sunrise - getNightPortion(highLatRule, method.params.fajr) * night;
+    safeIsha = maghrib + getNightPortion(highLatRule, method.params.isha) * night;
   }
+  if (isNaN(fajr) || fajr < safeFajr) fajr = safeFajr;
+  if (useIshaAngle && (isNaN(isha) || isha > safeIsha)) isha = safeIsha;
+
+  const adj = (k: string) => (adjustments[k] || 0) / 60;
+  fajr += adj('fajr');
+  isha += adj('isha');
 
   const toDate = (hours: number): Date => {
     const h = fixHour(hours);
@@ -138,10 +211,10 @@ export function calculatePrayerTimes(
 
   return {
     fajr: toDate(fajr),
-    sunrise: toDate(sunrise),
-    dhuhr: toDate(dhuhr),
-    asr: toDate(asr),
-    maghrib: toDate(maghrib),
+    sunrise: toDate(sunrise + adj('sunrise') + (method.params.methodMinutes?.sunrise ?? 0) / 60),
+    dhuhr: toDate(dhuhr + adj('dhuhr') + (method.params.methodMinutes?.dhuhr ?? 0) / 60),
+    asr: toDate(asr + adj('asr') + (method.params.methodMinutes?.asr ?? 0) / 60),
+    maghrib: toDate(maghrib + adj('maghrib') + (method.params.methodMinutes?.maghrib ?? 0) / 60),
     isha: toDate(isha),
   };
 }

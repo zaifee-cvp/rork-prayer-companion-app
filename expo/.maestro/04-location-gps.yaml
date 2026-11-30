@@ -1,0 +1,22 @@
+appId: net.cvidsproductions.prayercompanion
+name: Use my location (needs a build with expo-location and location on)
+tags: [location, device]
+---
+- launchApp
+- tapOn: { id: "home-location" }
+- tapOn: { id: "use-my-location" }
+- runFlow:
+    when:
+      visible: "While using the app"
+    commands:
+      - tapOn: "While using the app"
+- runFlow:
+    when:
+      visible: "Precise"
+    commands:
+      - tapOn: "Approximate"
+- extendedWaitUntil:
+    notVisible: "Finding your location…"
+    timeout: 20000
+- assertNotVisible: "Location needs the latest app update.*"
+- assertVisible: "Next Prayer.*"

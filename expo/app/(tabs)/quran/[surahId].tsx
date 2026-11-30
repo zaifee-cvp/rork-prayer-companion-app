@@ -10,7 +10,8 @@ import {
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ChevronLeft, Globe, Type, Languages, BookOpen, Eye, EyeOff, Lock } from 'lucide-react-native';
+import { Globe, Type, Languages, BookOpen, Eye, EyeOff, Lock } from 'lucide-react-native';
+import { ChevronLeft } from '@/components/ui/DirectionalIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/providers/AppProvider';
 import Colors from '@/constants/colors';
@@ -18,6 +19,7 @@ import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import { surahs, PREVIEW_SURAHS } from '@/constants/quran-data';
 import { getTranslationById, QURAN_TRANSLATIONS } from '@/constants/quran-translations';
 
+import { t } from '@/i18n';
 interface QuranWord {
   id: number;
   position: number;
@@ -76,7 +78,7 @@ interface TogglePillProps {
 }
 
 const TogglePill = React.memo(({ label, active, onPress, icon, isDark }: TogglePillProps) => (
-  <TouchableOpacity
+  <TouchableOpacity accessibilityRole="button"
     onPress={onPress}
     activeOpacity={0.7}
     style={[
@@ -249,12 +251,12 @@ export default function SurahScreen() {
       <View style={[styles.root, { backgroundColor: theme.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <View style={[styles.header, { paddingTop: insets.top + 4, backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
-          <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.backBtn} accessibilityLabel="Go back">
+          <TouchableOpacity accessibilityRole="button" onPress={() => router.back()} hitSlop={12} style={styles.backBtn} accessibilityLabel={t('surah.goBack')}>
             <ChevronLeft size={22} color={Colors.primary} strokeWidth={1.8} />
           </TouchableOpacity>
           <View style={styles.headerCenter}>
             <Text style={[styles.headerTitle, { color: theme.text }]}>{surah.name}</Text>
-            <Text style={[styles.headerSub, { color: theme.textTertiary }]}>{surah.nameArabic} · {surah.verses} verses</Text>
+            <Text style={[styles.headerSub, { color: theme.textTertiary }]}>{t('surah.versesCount', { count: surah.verses })} · {surah.nameArabic}</Text>
           </View>
           <View style={styles.headerRight} />
         </View>
@@ -263,12 +265,12 @@ export default function SurahScreen() {
           <Text style={[styles.loadingText, { color: theme.text, textAlign: 'center', paddingHorizontal: 32 }]}>
             {surah.name} is part of Premium. The free version includes Al-Fatiha and the last three surahs.
           </Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             onPress={() => router.push('/paywall' as any)}
             style={{ marginTop: 16, backgroundColor: Colors.primaryFill, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14 }}
             testID="surah-locked-upgrade"
           >
-            <Text style={{ color: '#fff', fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.semibold }}>See Premium</Text>
+            <Text style={{ color: '#fff', fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.semibold }}>{t('surah.seePremium')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -279,12 +281,12 @@ export default function SurahScreen() {
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.header, { paddingTop: insets.top + 4, backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
-        <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
+        <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.backBtn} accessibilityRole="button" accessibilityLabel={t('surah.goBack')}>
           <ChevronLeft size={22} color={Colors.primary} strokeWidth={1.8} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={[styles.headerTitle, { color: theme.text }]}>{surah.name}</Text>
-          <Text style={[styles.headerSub, { color: theme.textTertiary }]}>{surah.nameArabic} · {surah.verses} verses</Text>
+          <Text style={[styles.headerSub, { color: theme.textTertiary }]}>{t('surah.versesCount', { count: surah.verses })} · {surah.nameArabic}</Text>
         </View>
         <View style={styles.headerRight} />
       </View>
@@ -295,24 +297,24 @@ export default function SurahScreen() {
       </View>
 
       <View style={[styles.toggleBar, { backgroundColor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.02)', borderBottomColor: theme.border }]}>
-        <TogglePill label="Arabic" active={showArabic} onPress={toggleArabic}
+        <TogglePill label={t('surah.arabic')} active={showArabic} onPress={toggleArabic}
           icon={<Type size={11} color={showArabic ? '#fff' : isDark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.3)'} strokeWidth={2.5} />} isDark={isDark} />
-        <TogglePill label="Transliteration" active={showTransliteration} onPress={toggleTransliteration}
+        <TogglePill label={t('surah.transliteration')} active={showTransliteration} onPress={toggleTransliteration}
           icon={<Languages size={11} color={showTransliteration ? '#fff' : isDark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.3)'} strokeWidth={2.5} />} isDark={isDark} />
-        <TogglePill label="Translation" active={showTranslation} onPress={toggleTranslation}
+        <TogglePill label={t('surah.translation')} active={showTranslation} onPress={toggleTranslation}
           icon={<BookOpen size={11} color={showTranslation ? '#fff' : isDark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.3)'} strokeWidth={2.5} />} isDark={isDark} />
       </View>
 
       {versesQuery.isLoading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={Colors.primary} />
-          <Text style={[styles.loadingText, { color: theme.textSecondary }]}>Loading surah...</Text>
+          <Text style={[styles.loadingText, { color: theme.textSecondary }]}>{t('surah.loadingSurah')}</Text>
         </View>
       ) : versesQuery.isError ? (
         <View style={styles.loadingContainer}>
-          <Text style={[styles.errorText, { color: theme.dangerText }]}>Failed to load surah</Text>
-          <TouchableOpacity style={styles.retryBtn} onPress={() => { versesQuery.refetch(); }}>
-            <Text style={styles.retryText}>Retry</Text>
+          <Text style={[styles.errorText, { color: theme.dangerText }]}>{t('surah.failedToLoadSurah')}</Text>
+          <TouchableOpacity accessibilityRole="button" style={styles.retryBtn} onPress={() => { versesQuery.refetch(); }}>
+            <Text style={styles.retryText}>{t('surah.retry')}</Text>
           </TouchableOpacity>
         </View>
       ) : (

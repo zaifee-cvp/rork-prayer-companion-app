@@ -17,31 +17,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import CityPickerModal from '@/components/CityPickerModal';
-import {
-  Crown,
-  MapPin,
-  Globe,
-  Moon,
-  Sun,
-  Monitor,
-  Calculator,
-  Bell,
-  BellRing,
-  ChevronRight,
-  Shield,
-  Clock,
-  RefreshCw,
-  Check,
-  BookOpen,
-  Languages,
-  Type,
-  VolumeX,
-  Volume2,
-  Timer,
-  Radio,
-  Play,
-  Square,
-} from 'lucide-react-native';
+import { Crown, MapPin, Globe, Moon, Sun, Monitor, Calculator, Bell, BellRing, Shield, Clock, RefreshCw, Check, BookOpen, Languages, Type, VolumeX, Volume2, Timer, Radio, Play, Square } from 'lucide-react-native';
+import { ChevronRight } from '@/components/ui/DirectionalIcons';
 import Constants from 'expo-constants';
 import { FileText, AlarmClock, Mail, Vibrate, Share2 } from 'lucide-react-native';
 import { PRIVACY_URL, TERMS_URL, STORE_SUBSCRIPTIONS_URL, SHARE_MESSAGE } from '@/constants/app-links';
@@ -90,13 +67,13 @@ export default function MoreScreen() {
       const info = await restorePurchases();
       const hasPremium = !!info?.entitlements?.active?.['premium'];
       if (hasPremium) {
-        Alert.alert('Restored!', 'Your premium access has been restored.', [{ text: 'Continue' }]);
+        Alert.alert(t('more.restored'), t('more.yourPremiumAccessHasBeen'), [{ text: t('more.continue') }]);
       } else {
-        Alert.alert('No Purchase Found', 'We could not find a previous premium purchase linked to your account.');
+        Alert.alert(t('more.noPurchaseFound'), t('more.weCouldNotFindA'));
       }
     } catch (error: any) {
       if (error?.userCancelled) return;
-      Alert.alert('Restore Failed', error?.message || 'Something went wrong. Please try again.');
+      Alert.alert(t('more.restoreFailed'), error?.message || 'Something went wrong. Please try again.');
     }
   };
 
@@ -109,40 +86,40 @@ export default function MoreScreen() {
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12 }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={[styles.title, { color: theme.text }]}>Settings</Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t('more.settings')}</Text>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>PURCHASE</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.purchase')}</Text>
           {settings.isPremium ? (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               style={styles.row}
               onPress={() => Linking.openURL(customerInfo?.managementURL ?? STORE_SUBSCRIPTIONS_URL)}
               testID="manage-subscription"
             >
               <Crown size={18} color={Colors.gold} strokeWidth={1.8} />
-              <Text style={[styles.rowText, { color: theme.text }]}>Premium active · Manage subscription</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>{t('more.premiumActiveManageSubscription')}</Text>
               <Check size={16} color={Colors.primary} strokeWidth={2} />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity style={styles.row} onPress={() => router.push('/paywall' as any)}>
+            <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={() => router.push('/paywall' as any)}>
               <Crown size={18} color={Colors.gold} strokeWidth={1.8} />
-              <Text style={[styles.rowText, { color: theme.text }]}>Unlock Premium</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>{t('more.unlockPremium')}</Text>
               <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
             </TouchableOpacity>
           )}
-          <TouchableOpacity style={styles.row} onPress={handleRestore} disabled={isRestoring}>
+          <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={handleRestore} disabled={isRestoring}>
             <RefreshCw size={18} color={Colors.primary} strokeWidth={1.8} />
-            <Text style={[styles.rowText, { color: theme.text }]}>Restore Purchase</Text>
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('more.restorePurchase')}</Text>
             <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
           </TouchableOpacity>
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>LOCATION</Text>
-          <TouchableOpacity style={styles.row} onPress={() => setActiveModal('city')}>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.location')}</Text>
+          <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={() => setActiveModal('city')}>
             <MapPin size={18} color={Colors.primary} strokeWidth={1.8} />
             <View style={styles.rowContent}>
-              <Text style={[styles.rowText, { color: theme.text }]}>City</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>{t('more.city')}</Text>
               <Text style={[styles.rowValue, { color: theme.textTertiary }]}>{city.name}</Text>
             </View>
             <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
@@ -150,10 +127,10 @@ export default function MoreScreen() {
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>TIME ZONE</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.timeZone')}</Text>
           <View style={styles.row}>
             <Clock size={18} color={Colors.primary} strokeWidth={1.8} />
-            <Text style={[styles.rowText, { color: theme.text }]}>Use Device Time Zone</Text>
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('more.useDeviceTimeZone')}</Text>
             <Switch
               value={settings.useDeviceTimezone}
               onValueChange={(v) => updateSettings({ useDeviceTimezone: v })}
@@ -161,10 +138,10 @@ export default function MoreScreen() {
             />
           </View>
           {!settings.useDeviceTimezone && (
-            <TouchableOpacity style={styles.row} onPress={() => setActiveModal('timezone')}>
+            <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={() => setActiveModal('timezone')}>
               <Globe size={18} color={Colors.gold} strokeWidth={1.8} />
               <View style={styles.rowContent}>
-                <Text style={[styles.rowText, { color: theme.text }]}>Time Zone</Text>
+                <Text style={[styles.rowText, { color: theme.text }]}>{t('more.timeZone2')}</Text>
                 <Text style={[styles.rowValue, { color: theme.textTertiary }]}>{settings.manualTimezone}</Text>
               </View>
               <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
@@ -173,11 +150,11 @@ export default function MoreScreen() {
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>CALCULATION</Text>
-          <TouchableOpacity style={styles.row} onPress={() => setActiveModal('method')}>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.calculation')}</Text>
+          <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={() => setActiveModal('method')}>
             <Calculator size={18} color={Colors.primary} strokeWidth={1.8} />
             <View style={styles.rowContent}>
-              <Text style={[styles.rowText, { color: theme.text }]}>Method</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>{t('more.method')}</Text>
               <Text style={[styles.rowValue, { color: theme.textTertiary }]} numberOfLines={1}>
                 {currentMethod?.name || settings.calculationMethod}
               </Text>
@@ -185,10 +162,10 @@ export default function MoreScreen() {
             <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
           </TouchableOpacity>
           <View style={styles.row}>
-            <Text style={[styles.rowText, { color: theme.text, marginLeft: 32 }]}>Madhab (Asr)</Text>
+            <Text style={[styles.rowText, { color: theme.text, marginLeft: 32 }]}>{t('more.madhabAsr')}</Text>
             <View style={styles.segmented}>
               {(['shafi', 'hanafi'] as const).map((m) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={m}
                   style={[styles.segBtn, settings.madhab === m && styles.segBtnActive]}
                   onPress={() => updateSettings({ madhab: m })}
@@ -201,10 +178,10 @@ export default function MoreScreen() {
             </View>
           </View>
           <View style={styles.row}>
-            <Text style={[styles.rowText, { color: theme.text, marginLeft: 32 }]}>High Latitude</Text>
+            <Text style={[styles.rowText, { color: theme.text, marginLeft: 32 }]}>{t('more.highLatitude')}</Text>
             <View style={styles.segmented}>
               {(['middle', 'seventh', 'angle'] as const).map((r) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={r}
                   style={[styles.segBtn, settings.highLatRule === r && styles.segBtnActive]}
                   onPress={() => updateSettings({ highLatRule: r })}
@@ -219,11 +196,11 @@ export default function MoreScreen() {
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>HIJRI DATE</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.hijriDate')}</Text>
           <View style={styles.adjustRow}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.adjustLabel, { color: theme.text }]}>Adjust by days</Text>
-              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>Umm al-Qura calendar. Adjust to match your local moon sighting.</Text>
+              <Text style={[styles.adjustLabel, { color: theme.text }]}>{t('more.adjustByDays')}</Text>
+              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>{t('more.ummAlQuraCalendarAdjust')}</Text>
             </View>
             <View style={styles.adjustControls}>
               <TouchableOpacity
@@ -231,7 +208,7 @@ export default function MoreScreen() {
                 hitSlop={7}
                 onPress={() => updateSettings({ hijriAdjustment: Math.max(-2, (settings.hijriAdjustment ?? 0) - 1) })}
                 accessibilityRole="button"
-                accessibilityLabel="Hijri date one day earlier"
+                accessibilityLabel={t('more.hijriDateOneDayEarlier')}
                 testID="hijri-minus"
               >
                 <Text style={[styles.adjustBtnText, { color: theme.text }]}>−</Text>
@@ -244,7 +221,7 @@ export default function MoreScreen() {
                 hitSlop={7}
                 onPress={() => updateSettings({ hijriAdjustment: Math.min(2, (settings.hijriAdjustment ?? 0) + 1) })}
                 accessibilityRole="button"
-                accessibilityLabel="Hijri date one day later"
+                accessibilityLabel={t('more.hijriDateOneDayLater')}
                 testID="hijri-plus"
               >
                 <Text style={[styles.adjustBtnText, { color: theme.text }]}>+</Text>
@@ -254,12 +231,12 @@ export default function MoreScreen() {
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>ADJUSTMENTS (MINUTES)</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.adjustmentsMinutes')}</Text>
           {prayerNames.map((name) => (
             <View key={name} style={styles.adjustRow}>
               <Text style={[styles.adjustLabel, { color: theme.text }]}>{PRAYER_DISPLAY_NAMES[name]}</Text>
               <View style={styles.adjustControls}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
                   hitSlop={7}
                   onPress={() => {
@@ -273,7 +250,7 @@ export default function MoreScreen() {
                 <Text style={[styles.adjustValue, { color: theme.text }]}>
                   {settings.adjustments[name] || 0}
                 </Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
                   hitSlop={7}
                   onPress={() => {
@@ -293,7 +270,7 @@ export default function MoreScreen() {
           style={[styles.section, { backgroundColor: theme.surface }]}
           onLayout={(e) => { notifY.current = e.nativeEvent.layout.y; }}
         >
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>PRAYER NOTIFICATIONS</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.prayerNotifications')}</Text>
           {prayerNames.filter(n => n !== 'sunrise').map((name) => {
             const enabledArr = settings.enabledNotificationPrayers || [];
             const isEnabled = enabledArr.includes(name);
@@ -314,11 +291,11 @@ export default function MoreScreen() {
             );
           })}
           {isAndroid14OrLater() && (
-            <TouchableOpacity style={styles.row} onPress={() => openExactAlarmSettings()}>
+            <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={() => openExactAlarmSettings()}>
               <AlarmClock size={16} color={Colors.primary} strokeWidth={1.8} />
               <View style={styles.rowContent}>
-                <Text style={[styles.rowText, { color: theme.text }]}>Exact timing</Text>
-                <Text style={[styles.rowValue, { color: theme.textTertiary }]}>Allow “Alarms & reminders” so the azan is never late</Text>
+                <Text style={[styles.rowText, { color: theme.text }]}>{t('more.exactTiming')}</Text>
+                <Text style={[styles.rowValue, { color: theme.textTertiary }]}>{t('more.allowAlarmsRemindersSoThe')}</Text>
               </View>
               <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
             </TouchableOpacity>
@@ -326,26 +303,26 @@ export default function MoreScreen() {
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>DHIKR</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.dhikr')}</Text>
           <View style={styles.row}>
             <Vibrate size={18} color={settings.dhikrHaptics !== false ? Colors.primary : theme.textTertiary} strokeWidth={1.8} />
-            <Text style={[styles.rowText, { color: theme.text }]}>Vibrate on each count</Text>
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('more.vibrateOnEachCount')}</Text>
             <Switch
               value={settings.dhikrHaptics !== false}
               onValueChange={(v) => updateSettings({ dhikrHaptics: v })}
               trackColor={{ true: Colors.primary }}
-              accessibilityLabel="Vibrate on each dhikr count"
+              accessibilityLabel={t('more.vibrateOnEachDhikrCount')}
             />
           </View>
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>AZAN PLAYBACK</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.azanPlayback')}</Text>
           <View style={styles.row}>
             <Volume2 size={18} color={settings.azanPlaybackEnabled ? Colors.primary : theme.textTertiary} strokeWidth={1.8} />
             <View style={styles.rowContent}>
-              <Text style={[styles.rowText, { color: theme.text }]}>Play Azan Sound</Text>
-              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>Plays audio when prayer time arrives</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>{t('more.playAzanSound')}</Text>
+              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>{t('more.playsAudioWhenPrayerTime')}</Text>
             </View>
             <Switch
               value={settings.azanPlaybackEnabled}
@@ -355,17 +332,17 @@ export default function MoreScreen() {
           </View>
           {settings.azanPlaybackEnabled && (
             <>
-              <TouchableOpacity style={styles.row} onPress={() => setActiveModal('azan-sound')}>
+              <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={() => setActiveModal('azan-sound')}>
                 <BellRing size={18} color={Colors.gold} strokeWidth={1.8} />
                 <View style={styles.rowContent}>
-                  <Text style={[styles.rowText, { color: theme.text }]}>Azan Sound</Text>
+                  <Text style={[styles.rowText, { color: theme.text }]}>{t('more.azanSound')}</Text>
                   <Text style={[styles.rowValue, { color: theme.textTertiary }]}>
                     {AZAN_SOUNDS.find((s) => s.id === settings.azanSoundId)?.name || 'Makkah Azan'}
                   </Text>
                 </View>
                 <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={styles.row}
                 onPress={() => {
                   if (azanPlaying) {
@@ -387,30 +364,30 @@ export default function MoreScreen() {
             </>
           )}
           <Text style={[styles.noteText, { color: theme.textTertiary }]}>
-            Azan plays when the app is open and prayer time arrives for selected prayers.
+            {t('more.azanPlaysWhenTheApp')}
           </Text>
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>NOTIFICATION OPTIONS</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.notificationOptions')}</Text>
           <View style={styles.row}>
             <Timer size={18} color={Colors.primary} strokeWidth={1.8} />
             <View style={styles.rowContent}>
-              <Text style={[styles.rowText, { color: theme.text }]}>Reminder Before Prayer</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>{t('more.reminderBeforePrayer')}</Text>
               <Text style={[styles.rowValue, { color: theme.textTertiary }]}>{settings.reminderMinutesBefore} min before</Text>
             </View>
             <Switch value={settings.reminderBeforePrayer} onValueChange={(v) => updateSettings({ reminderBeforePrayer: v })} trackColor={{ true: Colors.primary }} />
           </View>
           {settings.reminderBeforePrayer && (
             <View style={styles.adjustRow}>
-              <Text style={[styles.adjustLabel, { color: theme.text }]}>Minutes Before</Text>
+              <Text style={[styles.adjustLabel, { color: theme.text }]}>{t('more.minutesBefore')}</Text>
               <View style={styles.adjustControls}>
-                <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                <TouchableOpacity accessibilityRole="button" style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
                   hitSlop={7} onPress={() => updateSettings({ reminderMinutesBefore: Math.max(5, settings.reminderMinutesBefore - 5) })}>
                   <Text style={[styles.adjustBtnText, { color: theme.text }]}>−</Text>
                 </TouchableOpacity>
                 <Text style={[styles.adjustValue, { color: theme.text }]}>{settings.reminderMinutesBefore}</Text>
-                <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                <TouchableOpacity accessibilityRole="button" style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
                   hitSlop={7} onPress={() => updateSettings({ reminderMinutesBefore: Math.min(60, settings.reminderMinutesBefore + 5) })}>
                   <Text style={[styles.adjustBtnText, { color: theme.text }]}>+</Text>
                 </TouchableOpacity>
@@ -420,20 +397,20 @@ export default function MoreScreen() {
           <View style={styles.row}>
             <BellRing size={18} color={Colors.gold} strokeWidth={1.8} />
             <View style={styles.rowContent}>
-              <Text style={[styles.rowText, { color: theme.text }]}>Azan at Prayer Time</Text>
-              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>Notification when prayer time arrives</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>{t('more.azanAtPrayerTime')}</Text>
+              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>{t('more.notificationWhenPrayerTimeArrives')}</Text>
             </View>
             <Switch value={settings.azanAtPrayerTime} onValueChange={(v) => updateSettings({ azanAtPrayerTime: v })} trackColor={{ true: Colors.primary }} />
           </View>
           <Text style={[styles.noteText, { color: theme.textTertiary }]}>
-            Notifications are scheduled for selected prayers above.
+            {t('more.notificationsAreScheduledForSelected')}
           </Text>
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>APPEARANCE</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.appearance')}</Text>
           <View style={styles.row}>
-            <Text style={[styles.rowText, { color: theme.text, marginLeft: 0 }]}>Theme</Text>
+            <Text style={[styles.rowText, { color: theme.text, marginLeft: 0 }]}>{t('more.theme')}</Text>
             <View style={styles.segmented}>
               {([
                 { key: 'system', icon: <Monitor size={13} color={settings.themeMode === 'system' ? '#fff' : theme.textSecondary} strokeWidth={1.8} /> },
@@ -447,63 +424,63 @@ export default function MoreScreen() {
             </View>
           </View>
           <View style={styles.row}>
-            <Text style={[styles.rowText, { color: theme.text }]}>24-Hour Format</Text>
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('more.24HourFormat')}</Text>
             <Switch value={settings.use24hFormat} onValueChange={(v) => updateSettings({ use24hFormat: v })} trackColor={{ true: Colors.primary }} />
           </View>
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>LIVE RADIO</Text>
-          <TouchableOpacity style={styles.row} onPress={() => router.push('/radio' as any)}>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.liveRadio')}</Text>
+          <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={() => router.push('/radio' as any)}>
             <Radio size={18} color={Colors.primary} strokeWidth={1.8} />
             <View style={styles.rowContent}>
-              <Text style={[styles.rowText, { color: theme.text }]}>Live Quran Radio</Text>
-              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>Listen to live recitation</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>{t('more.liveQuranRadio')}</Text>
+              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>{t('more.listenToLiveRecitation')}</Text>
             </View>
             <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
           </TouchableOpacity>
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>QURAN READER</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.quranReader')}</Text>
           <View style={styles.row}>
             <Languages size={18} color={Colors.primary} strokeWidth={1.8} />
-            <Text style={[styles.rowText, { color: theme.text }]}>Transliteration</Text>
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('more.transliteration')}</Text>
             <Switch value={settings.showTransliteration} onValueChange={(v) => updateSettings({ showTransliteration: v })} trackColor={{ true: Colors.primary }} />
           </View>
           <View style={styles.row}>
             <Type size={18} color={Colors.primary} strokeWidth={1.8} />
-            <Text style={[styles.rowText, { color: theme.text }]}>Arabic Text</Text>
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('more.arabicText')}</Text>
             <Switch value={settings.showArabic} onValueChange={(v) => { if (!settings.showTransliteration && !settings.showTranslation && v === false) return; updateSettings({ showArabic: v }); }} trackColor={{ true: Colors.primary }} />
           </View>
           <View style={styles.row}>
             <BookOpen size={18} color={Colors.primary} strokeWidth={1.8} />
-            <Text style={[styles.rowText, { color: theme.text }]}>Translation</Text>
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('more.translation')}</Text>
             <Switch value={settings.showTranslation} onValueChange={(v) => { if (!settings.showArabic && !settings.showTransliteration && v === false) return; updateSettings({ showTranslation: v }); }} trackColor={{ true: Colors.primary }} />
           </View>
           <View style={styles.adjustRow}>
-            <Text style={[styles.adjustLabel, { color: theme.text }]}>Arabic Size</Text>
+            <Text style={[styles.adjustLabel, { color: theme.text }]}>{t('more.arabicSize')}</Text>
             <View style={styles.adjustControls}>
-              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+              <TouchableOpacity accessibilityRole="button" style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
                   hitSlop={7} onPress={() => updateSettings({ arabicFontSize: Math.max(16, settings.arabicFontSize - 2) })}>
                 <Text style={[styles.adjustBtnText, { color: theme.text }]}>−</Text>
               </TouchableOpacity>
               <Text style={[styles.adjustValue, { color: theme.text }]}>{settings.arabicFontSize}</Text>
-              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+              <TouchableOpacity accessibilityRole="button" style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
                   hitSlop={7} onPress={() => updateSettings({ arabicFontSize: Math.min(40, settings.arabicFontSize + 2) })}>
                 <Text style={[styles.adjustBtnText, { color: theme.text }]}>+</Text>
               </TouchableOpacity>
             </View>
           </View>
           <View style={styles.adjustRow}>
-            <Text style={[styles.adjustLabel, { color: theme.text }]}>Transliteration Size</Text>
+            <Text style={[styles.adjustLabel, { color: theme.text }]}>{t('more.transliterationSize')}</Text>
             <View style={styles.adjustControls}>
-              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+              <TouchableOpacity accessibilityRole="button" style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
                   hitSlop={7} onPress={() => updateSettings({ transliterationFontSize: Math.max(11, settings.transliterationFontSize - 1) })}>
                 <Text style={[styles.adjustBtnText, { color: theme.text }]}>−</Text>
               </TouchableOpacity>
               <Text style={[styles.adjustValue, { color: theme.text }]}>{settings.transliterationFontSize}</Text>
-              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+              <TouchableOpacity accessibilityRole="button" style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
                   hitSlop={7} onPress={() => updateSettings({ transliterationFontSize: Math.min(24, settings.transliterationFontSize + 1) })}>
                 <Text style={[styles.adjustBtnText, { color: theme.text }]}>+</Text>
               </TouchableOpacity>
@@ -512,7 +489,7 @@ export default function MoreScreen() {
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>ABOUT</Text>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>{t('more.about')}</Text>
           <TouchableOpacity
             style={styles.row}
             onPress={() => { Share.share({ message: SHARE_MESSAGE }).catch(() => {}); }}
@@ -523,23 +500,23 @@ export default function MoreScreen() {
             <Text style={[styles.rowText, { color: theme.text }]}>{t('settings.share')}</Text>
             <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={styles.row}
             onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Prayer Companion support')}`)}
             testID="contact-support"
           >
             <Mail size={18} color={Colors.primary} strokeWidth={1.8} />
-            <Text style={[styles.rowText, { color: theme.text }]}>Contact support</Text>
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('more.contactSupport')}</Text>
             <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.row} onPress={() => Linking.openURL(PRIVACY_URL)}>
+          <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={() => Linking.openURL(PRIVACY_URL)}>
             <Shield size={18} color={Colors.primary} strokeWidth={1.8} />
-            <Text style={[styles.rowText, { color: theme.text }]}>Privacy Policy</Text>
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('more.privacyPolicy')}</Text>
             <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.row} onPress={() => Linking.openURL(TERMS_URL)}>
+          <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={() => Linking.openURL(TERMS_URL)}>
             <FileText size={18} color={Colors.primary} strokeWidth={1.8} />
-            <Text style={[styles.rowText, { color: theme.text }]}>Terms of Use</Text>
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('more.termsOfUse')}</Text>
             <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
           </TouchableOpacity>
           <View style={styles.row}>
@@ -563,16 +540,16 @@ export default function MoreScreen() {
       <Modal visible={activeModal === 'method'} animationType="slide" presentationStyle="pageSheet">
         <View style={[styles.modalRoot, { backgroundColor: theme.background }]}>
           <View style={[styles.modalHeader, { borderBottomColor: theme.border }]}>
-            <Text style={[styles.modalTitle, { color: theme.text }]}>Calculation Method</Text>
-            <TouchableOpacity onPress={() => setActiveModal(null)}>
-              <Text style={[styles.modalDone, { color: theme.accentText }]}>Done</Text>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>{t('more.calculationMethod')}</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setActiveModal(null)}>
+              <Text style={[styles.modalDone, { color: theme.accentText }]}>{t('more.done')}</Text>
             </TouchableOpacity>
           </View>
           <ScrollView>
             {Object.entries(CALCULATION_METHODS).map(([key, method]) => {
               const selected = key === settings.calculationMethod;
               return (
-                <TouchableOpacity key={key} style={[styles.modalRow, selected && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.04)' }]} onPress={() => { updateSettings({ calculationMethod: key }); setActiveModal(null); }}>
+                <TouchableOpacity accessibilityState={{ selected: selected }} accessibilityRole="button" key={key} style={[styles.modalRow, selected && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.04)' }]} onPress={() => { updateSettings({ calculationMethod: key }); setActiveModal(null); }}>
                   <View style={styles.modalRowContent}>
                     <Text style={[styles.modalRowText, { color: theme.text }]}>{method.name}</Text>
                     <Text style={[styles.modalRowSub, { color: theme.textTertiary }]}>
@@ -590,16 +567,16 @@ export default function MoreScreen() {
       <Modal visible={activeModal === 'azan-sound'} animationType="slide" presentationStyle="pageSheet">
         <View style={[styles.modalRoot, { backgroundColor: theme.background }]}>
           <View style={[styles.modalHeader, { borderBottomColor: theme.border }]}>
-            <Text style={[styles.modalTitle, { color: theme.text }]}>Azan Sound</Text>
-            <TouchableOpacity onPress={() => setActiveModal(null)}>
-              <Text style={[styles.modalDone, { color: theme.accentText }]}>Done</Text>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>{t('more.azanSound')}</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setActiveModal(null)}>
+              <Text style={[styles.modalDone, { color: theme.accentText }]}>{t('more.done')}</Text>
             </TouchableOpacity>
           </View>
           <ScrollView>
             {AZAN_SOUNDS.map((sound) => {
               const selected = sound.id === settings.azanSoundId;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityState={{ selected: selected }} accessibilityRole="button"
                   key={sound.id}
                   style={[styles.modalRow, selected && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.04)' }]}
                   onPress={() => {
@@ -613,7 +590,8 @@ export default function MoreScreen() {
                       {sound.reciter} · {sound.duration}
                     </Text>
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
+                    accessibilityLabel={azanPlaying ? 'Stop azan preview' : `Play preview of ${sound.name}`}
                     hitSlop={12}
                     onPress={(e) => {
                       e.stopPropagation?.();
@@ -642,16 +620,16 @@ export default function MoreScreen() {
       <Modal visible={activeModal === 'timezone'} animationType="slide" presentationStyle="pageSheet">
         <View style={[styles.modalRoot, { backgroundColor: theme.background }]}>
           <View style={[styles.modalHeader, { borderBottomColor: theme.border }]}>
-            <Text style={[styles.modalTitle, { color: theme.text }]}>Time Zone</Text>
-            <TouchableOpacity onPress={() => setActiveModal(null)}>
-              <Text style={[styles.modalDone, { color: theme.accentText }]}>Done</Text>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>{t('more.timeZone2')}</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={() => setActiveModal(null)}>
+              <Text style={[styles.modalDone, { color: theme.accentText }]}>{t('more.done')}</Text>
             </TouchableOpacity>
           </View>
           <ScrollView>
             {TIMEZONES.map((tz) => {
               const selected = tz === settings.manualTimezone;
               return (
-                <TouchableOpacity key={tz} style={[styles.modalRow, selected && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.04)' }]} onPress={() => { updateSettings({ manualTimezone: tz }); setActiveModal(null); }}>
+                <TouchableOpacity accessibilityState={{ selected: selected }} accessibilityRole="button" key={tz} style={[styles.modalRow, selected && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.04)' }]} onPress={() => { updateSettings({ manualTimezone: tz }); setActiveModal(null); }}>
                   <Text style={[styles.modalRowText, { color: theme.text }]}>{tz}</Text>
                   {selected && <Check size={16} color={Colors.primary} strokeWidth={2} />}
                 </TouchableOpacity>

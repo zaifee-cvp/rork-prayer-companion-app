@@ -12,12 +12,14 @@ import {
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { X, RotateCcw, Target, Flame, ChevronRight, Check, BookOpen } from 'lucide-react-native';
+import { X, RotateCcw, Target, Flame, Check, BookOpen } from 'lucide-react-native';
+import { ChevronRight } from '@/components/ui/DirectionalIcons';
 import { useApp } from '@/providers/AppProvider';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import CountdownRing from '@/components/CountdownRing';
 
+import { t } from '@/i18n';
 interface DhikrStep {
   arabic: string;
   transliteration: string;
@@ -216,13 +218,13 @@ export default function DhikrScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => router.back()} hitSlop={16} accessibilityRole="button" accessibilityLabel="Close">
+        <TouchableOpacity onPress={() => router.back()} hitSlop={16} accessibilityRole="button" accessibilityLabel={t('dhikr.close')}>
           <View style={[styles.closeBg, { backgroundColor: theme.surfaceSecondary }]}>
             <X size={18} color={theme.textSecondary} strokeWidth={1.8} />
           </View>
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: theme.text }]}>Dhikr</Text>
-        <TouchableOpacity onPress={handleReset} hitSlop={16} accessibilityRole="button" accessibilityLabel="Reset counter">
+        <Text style={[styles.headerTitle, { color: theme.text }]}>{t('dhikr.dhikr')}</Text>
+        <TouchableOpacity onPress={handleReset} hitSlop={16} accessibilityRole="button" accessibilityLabel={t('dhikr.resetCounter')}>
           <View style={[styles.closeBg, { backgroundColor: theme.surfaceSecondary }]}>
             <RotateCcw size={16} color={theme.textSecondary} strokeWidth={1.8} />
           </View>
@@ -244,7 +246,7 @@ export default function DhikrScreen() {
         )}
 
         <View style={styles.modeToggle}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[
               styles.modeBtn,
               { backgroundColor: mode === 'tasbih' ? Colors.primaryFill : theme.surfaceSecondary },
@@ -252,10 +254,10 @@ export default function DhikrScreen() {
             onPress={() => switchMode('tasbih')}
           >
             <Text style={[styles.modeBtnText, { color: mode === 'tasbih' ? '#fff' : theme.text }]}>
-              Tasbih
+              {t('dhikr.tasbih')}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[
               styles.modeBtn,
               { backgroundColor: mode === 'free' ? Colors.primaryFill : theme.surfaceSecondary },
@@ -263,7 +265,7 @@ export default function DhikrScreen() {
             onPress={() => switchMode('free')}
           >
             <Text style={[styles.modeBtnText, { color: mode === 'free' ? '#fff' : theme.text }]}>
-              Free Count
+              {t('dhikr.freeCount')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -279,8 +281,8 @@ export default function DhikrScreen() {
             ) : (
               <>
                 <Text style={[styles.stepArabic, { color: theme.goldText }]}>ما شاء الله</Text>
-                <Text style={[styles.stepTranslit, { color: theme.goldText }]}>Sequence Complete!</Text>
-                <Text style={[styles.stepMeaning, { color: theme.textSecondary }]}>Dhikr completed</Text>
+                <Text style={[styles.stepTranslit, { color: theme.goldText }]}>{t('dhikr.sequenceComplete')}</Text>
+                <Text style={[styles.stepMeaning, { color: theme.textSecondary }]}>{t('dhikr.dhikrCompleted')}</Text>
               </>
             )}
           </Animated.View>
@@ -289,7 +291,7 @@ export default function DhikrScreen() {
         {mode === 'free' && (
           <View style={styles.presets}>
             {FREE_PRESETS.map((p) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={p}
                 style={[
                   styles.presetBtn,
@@ -305,7 +307,7 @@ export default function DhikrScreen() {
           </View>
         )}
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           activeOpacity={0.9}
           onPress={handleTap}
           style={styles.tapArea}
@@ -397,13 +399,13 @@ export default function DhikrScreen() {
           <View style={[styles.hadithCard, { backgroundColor: theme.surface }]}>
             <View style={styles.hadithHeader}>
               <BookOpen size={16} color={Colors.gold} strokeWidth={1.8} />
-              <Text style={[styles.hadithHeaderText, { color: theme.goldText }]}>Hadith</Text>
+              <Text style={[styles.hadithHeaderText, { color: theme.goldText }]}>{t('dhikr.hadith')}</Text>
             </View>
             <Text style={[styles.hadithQuote, { color: theme.text }]}>
-              The Prophet ﷺ said:
+              {t('dhikr.theProphetSaid')}
             </Text>
             <Text style={[styles.hadithBody, { color: theme.text }]}>
-              “His sins will be forgiven even if they are like the foam of the sea.”
+              {t('dhikr.hisSinsWillBeForgiven')}
             </Text>
             <View style={[styles.hadithDivider, { backgroundColor: theme.border }]} />
             <Text style={[styles.hadithNarrator, { color: theme.textSecondary }]}>

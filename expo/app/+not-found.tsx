@@ -6,6 +6,7 @@ import { Home, AlertCircle } from "lucide-react-native";
 import Colors from "@/constants/colors";
 import { fontFamily, fontWeight as fw } from "@/constants/typography";
 
+import { t } from '@/i18n';
 export default function NotFoundScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -17,18 +18,18 @@ export default function NotFoundScreen() {
         <View style={styles.iconWrap}>
           <AlertCircle size={48} color={Colors.primary} />
         </View>
-        <Text style={styles.title}>Page Not Found</Text>
+        <Text style={styles.title}>{t('notFound.pageNotFound')}</Text>
         <Text style={styles.subtitle}>
-          The page you’re looking for doesn’t exist or has been moved.
+          {t('notFound.thePageYouReLooking')}
         </Text>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={styles.button}
           onPress={() => router.replace('/')}
           activeOpacity={0.8}
           testID="go-home-btn"
         >
           <Home size={18} color="#fff" />
-          <Text style={styles.buttonText}>Go Home</Text>
+          <Text style={styles.buttonText}>{t('notFound.goHome')}</Text>
         </TouchableOpacity>
       </View>
     </>

@@ -91,13 +91,13 @@ export default function PaywallScreen() {
   const trial = trialIneligible ? null : freeTrialLabel(annualPackage);
 
   const handlePurchase = async () => {
-    if (!annualPackage) { Alert.alert('Unavailable', 'Premium is not available right now. Please try again later.'); return; }
+    if (!annualPackage) { Alert.alert(t('paywall.unavailable'), t('paywall.premiumIsNotAvailableRight')); return; }
     try {
       await purchasePackage(annualPackage);
-      Alert.alert('Welcome to Premium', 'All Premium features are now unlocked.', [{ text: 'Continue', onPress: close }]);
+      Alert.alert(t('paywall.welcomeToPremium'), t('paywall.allPremiumFeaturesAreNow'), [{ text: t('paywall.continue'), onPress: close }]);
     } catch (error: any) {
       if (error?.userCancelled) return;
-      Alert.alert('Purchase not completed', error?.message || 'Something went wrong. You have not been charged.');
+      Alert.alert(t('paywall.purchaseNotCompleted'), error?.message || 'Something went wrong. You have not been charged.');
     }
   };
 
@@ -106,12 +106,12 @@ export default function PaywallScreen() {
       const info = await restorePurchases();
       const hasPremium = !!info?.entitlements?.active?.['premium'];
       if (hasPremium) {
-        Alert.alert('Restored', 'Your Premium access has been restored.', [{ text: 'Continue', onPress: close }]);
+        Alert.alert(t('paywall.restored'), t('paywall.yourPremiumAccessHasBeen'), [{ text: t('paywall.continue'), onPress: close }]);
       } else {
-        Alert.alert('No purchase found', 'We could not find a Premium subscription for this store account.');
+        Alert.alert(t('paywall.noPurchaseFound'), t('paywall.weCouldNotFindA'));
       }
     } catch (error: any) {
-      Alert.alert('Restore failed', error?.message || 'Something went wrong. Please try again.');
+      Alert.alert(t('paywall.restoreFailed'), error?.message || 'Something went wrong. Please try again.');
     }
   };
 
@@ -133,7 +133,7 @@ export default function PaywallScreen() {
         onPress={close}
         testID="paywall-close"
         accessibilityRole="button"
-        accessibilityLabel="Close"
+        accessibilityLabel={t('paywall.close')}
       >
         <View style={[styles.closeBg, { backgroundColor: theme.surfaceSecondary }]}>
           <X size={18} color={theme.textSecondary} strokeWidth={1.8} />

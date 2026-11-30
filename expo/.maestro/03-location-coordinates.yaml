@@ -1,0 +1,29 @@
+appId: net.cvidsproductions.prayercompanion
+name: Manual coordinates (Medan), invalid input rejected, back to a listed city
+tags: [smoke, location]
+---
+- launchApp
+- tapOn: { id: "home-location" }
+- tapOn: { id: "enter-coordinates" }
+- tapOn: { id: "lat-input" }
+- inputText: "95"
+- tapOn: { id: "lng-input" }
+- inputText: "10"
+- tapOn: { id: "save-coordinates" }
+- assertVisible: "Enter latitude from -90 to 90.*"
+- tapOn: { id: "lat-input" }
+- eraseText: 5
+- inputText: "3.595"
+- tapOn: { id: "lng-input" }
+- eraseText: 5
+- inputText: "98.672"
+- tapOn: { id: "place-input" }
+- inputText: "Medan"
+- hideKeyboard
+- tapOn: { id: "save-coordinates" }
+- assertVisible: "Medan"
+- tapOn: { id: "home-location" }
+- tapOn: "Search cities..."
+- inputText: "Singapore"
+- tapOn: "Singapore"
+- assertVisible: "Singapore"

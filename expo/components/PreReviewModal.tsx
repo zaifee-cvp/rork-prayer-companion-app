@@ -15,6 +15,7 @@ import { useReview } from '@/providers/ReviewProvider';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 
+import { t } from '@/i18n';
 export default function PreReviewModal() {
   const { theme, isDark } = useApp();
   const { showSoftModal, onSoftModalPositive, onSoftModalNegative, onSoftModalDismiss } = useReview();
@@ -67,7 +68,8 @@ export default function PreReviewModal() {
       statusBarTranslucent
     >
       <Animated.View style={[styles.overlay, { opacity: opacityAnim }]}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
+          accessibilityLabel={t('preReviewModal.close')}
           style={styles.overlayTouch}
           activeOpacity={1}
           onPress={onSoftModalDismiss}
@@ -89,27 +91,27 @@ export default function PreReviewModal() {
             Are you finding Prayer{'\n'}Companion helpful?
           </Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            Your feedback helps us improve the app for the Muslim community.
+            {t('preReviewModal.yourFeedbackHelpsUsImprove')}
           </Text>
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.positiveBtn, { backgroundColor: Colors.primaryFill }]}
             onPress={handlePositive}
             activeOpacity={0.8}
             testID="review-positive"
           >
             <Heart size={16} color="#fff" strokeWidth={2} />
-            <Text style={styles.positiveBtnText}>Yes, it&apos;s helpful</Text>
+            <Text style={styles.positiveBtnText}>{t('preReviewModal.yesItSHelpful')}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.negativeBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' }]}
             onPress={handleNegative}
             activeOpacity={0.7}
             testID="review-negative"
           >
             <MessageSquare size={16} color={theme.textSecondary} strokeWidth={1.8} />
-            <Text style={[styles.negativeBtnText, { color: theme.textSecondary }]}>Not really</Text>
+            <Text style={[styles.negativeBtnText, { color: theme.textSecondary }]}>{t('preReviewModal.notReally')}</Text>
           </TouchableOpacity>
         </Animated.View>
       </Animated.View>

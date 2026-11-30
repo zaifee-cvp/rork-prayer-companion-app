@@ -12,6 +12,7 @@ import { useReview } from '@/providers/ReviewProvider';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 
+import { t } from '@/i18n';
 export default function RamadanBanner() {
   const { theme, isDark } = useApp();
   const { showRamadanBanner, dismissRamadanBanner, onRamadanReviewTap } = useReview();
@@ -63,7 +64,7 @@ export default function RamadanBanner() {
         },
       ]}
     >
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={styles.content}
         onPress={onRamadanReviewTap}
         activeOpacity={0.7}
@@ -71,9 +72,9 @@ export default function RamadanBanner() {
       >
         <Moon size={22} color={Colors.gold} strokeWidth={1.8} />
         <View style={styles.textWrap}>
-          <Text style={[styles.title, { color: theme.text }]}>Ramadan Mubarak</Text>
+          <Text style={[styles.title, { color: theme.text }]}>{t('ramadanBanner.ramadanMubarak')}</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            If this app helps your worship, consider leaving a review
+            {t('ramadanBanner.ifThisAppHelpsYour')}
           </Text>
         </View>
         <Star size={16} color={Colors.gold} strokeWidth={2} fill={Colors.gold} />
@@ -84,7 +85,7 @@ export default function RamadanBanner() {
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         testID="ramadan-banner-close"
         accessibilityRole="button"
-        accessibilityLabel="Dismiss"
+        accessibilityLabel={t('ramadanBanner.dismiss')}
       >
         <X size={14} color={theme.textTertiary} strokeWidth={2} />
       </TouchableOpacity>

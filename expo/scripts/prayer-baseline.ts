@@ -7,7 +7,7 @@
  */
 import { calculatePrayerTimes } from '../utils/prayer-times';
 import { calculateQiblaDirection, calculateDistance } from '../utils/qibla';
-import { gregorianToHijri, formatHijriDate } from '../utils/hijri';
+import { tabularHijri as gregorianToHijri, formatHijriDate } from '../utils/hijri';
 
 const places = [
   { name: 'Singapore', lat: 1.3521, lng: 103.8198, tz: 8, method: 'Singapore' },

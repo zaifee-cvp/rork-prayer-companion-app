@@ -31,8 +31,9 @@
 - **Localised descriptions:** need qualified translators (Malay, Indonesian first). Do not machine-translate religious terms.
 
 ## Graphics
-- [ ] Screenshots: 6.9" and 6.5" iPhone, 13" iPad if iPad is supported, Android phone (min 2, recommend 6). Use real app screens (Home, Prayer, Qibla, Quran, Dhikr, Premium). `landing/screens/` has web-build captures for drafts; make final ones on a device.
-- [ ] Google feature graphic 1024x500.
+- [x] Screenshots drafted in `store-assets/`: iPhone 6.9" (1320x2868), iPhone 6.5" (1284x2778), Android phone (1080x1920), 6 each: Home, Prayer, Monthly, Surah, Dhikr, Radio, with one-line captions. iPad not needed (`supportsTablet: false`). They are rendered from the app's web build with sample data from Singapore; before upload, glance at each against the phone build (fonts and switches can differ slightly on device).
+- [ ] Qibla screenshot: take it on a real phone (the compass needs sensors; a web render would show "Compass unavailable").
+- [x] Google feature graphic 1024x500: `store-assets/google-feature-graphic-1024x500.png`.
 - [ ] App icon 1024x1024 (no transparency on iOS).
 
 ## Apple App Store Connect
@@ -69,4 +70,6 @@
 ## Before submitting
 - [ ] New EAS build with `expo-location` (development and production profiles) and check the permission prompt text.
 - [ ] Decide Quran API path (proxy or bundled text) and radio permissions.
-- [ ] Native test pass (TEST_RESULTS.md, "Not tested" rows).
+- [ ] Native test pass: run `maestro test .maestro/` on the new build (9 flows, see `expo/.maestro/README.md`) plus the manual alert checks listed there.
+- [ ] Send the permission emails in `EMAIL_DRAFTS.md` (radio, Saheeh International, Abdel Haleem, Basmeih/JAKIM, KFGQPC) and file the replies.
+- [ ] Malaysia: apply to KDN for digital Quran-text approval, or leave Malaysia out of the store country list until approved (EMAIL_DRAFTS.md note 6).

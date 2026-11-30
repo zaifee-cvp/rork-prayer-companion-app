@@ -1,0 +1,19 @@
+appId: net.cvidsproductions.prayercompanion
+name: Dhikr counts taps and resets
+tags: [smoke]
+---
+- launchApp
+- tapOn: { id: "quick-dhikr" }
+- tapOn: "Tasbih"
+- repeat:
+    times: 5
+    commands:
+      - tapOn: { id: "dhikr-tap" }
+- assertVisible: ".*5 of 33.*"
+- tapOn: "Reset counter"
+- runFlow:
+    when:
+      visible: "Reset"
+    commands:
+      - tapOn: "Reset"
+- assertVisible: ".*0 of 33.*"

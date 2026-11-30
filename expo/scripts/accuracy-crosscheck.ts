@@ -56,6 +56,37 @@ console.log('| City | Date | Method | Fajr | Sunrise | Dhuhr | Asr | Maghrib | I
 console.log('|---|---|---|---|---|---|---|---|---|');
 console.log(rows.join('\n'));
 console.log(`\nLargest difference vs adhan-js: ${worst} min`);
+// Methods with their own rules: compare against adhan's built-in presets.
+console.log('\nPresets vs adhan-js built-in methods (Shafi, 3 dates each):');
+const PRESETS: [string, string, [string, number, number, string][]][] = [
+  ['MoonsightingCommittee', 'MoonsightingCommittee', [['London', 51.5074, -0.1278, 'Europe/London'], ['New York', 40.7128, -74.006, 'America/New_York'], ['Toronto', 43.6532, -79.3832, 'America/Toronto'], ['Sydney', -33.8688, 151.2093, 'Australia/Sydney']]],
+  ['Kuwait', 'Kuwait', [['Kuwait City', 29.3759, 47.9774, 'Asia/Kuwait']]],
+  ['Qatar', 'Qatar', [['Doha', 25.2854, 51.531, 'Asia/Qatar']]],
+  ['Dubai', 'Dubai', [['Dubai', 25.2048, 55.2708, 'Asia/Dubai']]],
+];
+let worstPreset = 0;
+for (const [appKey, adhanKey, places] of PRESETS) {
+  for (const [name, lat, lng, tz] of places) {
+    for (const ds of DATES) {
+      const [y, m, dd] = ds.split('-').map(Number);
+      const off = offsetHours(tz, new Date(Date.UTC(y, m - 1, dd, 12)));
+      const app = calculatePrayerTimes(new Date(y, m - 1, dd, 12), lat, lng, off, appKey, 'shafi', {}, 'middle');
+      const params = adhan.CalculationMethod[adhanKey]();
+      params.madhab = adhan.Madhab.Shafi;
+      const ref = new adhan.PrayerTimes(new adhan.Coordinates(lat, lng), new Date(y, m - 1, dd), params);
+      const cells: string[] = [];
+      for (const k of P) {
+        const a = hm(app[k]); const r = hm(new Date(ref[k].getTime() + off * 3600000));
+        let diff = mins(a) - mins(r); if (diff > 720) diff -= 1440; if (diff < -720) diff += 1440;
+        worstPreset = Math.max(worstPreset, Math.abs(diff));
+        cells.push(`${a}${diff ? `(${diff > 0 ? '+' : ''}${diff})` : ''}`);
+      }
+      console.log(`| ${name} | ${ds} | ${appKey} | ${cells.join(' | ')} |`);
+    }
+  }
+}
+console.log(`Largest preset difference vs adhan-js: ${worstPreset} min`);
+
 console.log('\nQibla (app) vs adhan-js:');
 for (const [name, lat, lng] of C) {
   const a = calculateQiblaDirection(lat, lng); const r = adhan.Qibla(new adhan.Coordinates(lat, lng));

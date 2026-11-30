@@ -14,6 +14,7 @@ import SectionCard from '@/components/ui/SectionCard';
 import { nextDialRotation } from '@/utils/redesign-helpers';
 import { accuracyLabel, turnInstruction } from '@/components/ui/qibla-status';
 
+import { t } from '@/i18n';
 const DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 export default function QiblaScreen() {
@@ -28,7 +29,10 @@ export default function QiblaScreen() {
 
   const qiblaAngle = useMemo(() => calculateQiblaDirection(city.lat, city.lng), [city.lat, city.lng]);
   const distance = useMemo(() => calculateDistance(city.lat, city.lng, 21.4225, 39.8262), [city.lat, city.lng]);
-  const turn = turnInstruction(qiblaAngle, heading);
+  // Within 1 km of the Kaaba a bearing means nothing (Makkah's city entry sits on the
+  // Kaaba itself), so no turn instruction is shown there; the calculation is unchanged.
+  const atKaaba = distance < 1;
+  const turn = atKaaba ? null : turnInstruction(qiblaAngle, heading);
 
   // Rotate the dial by -heading, taking the short way round across 0/360.
   useEffect(() => {
@@ -101,12 +105,16 @@ export default function QiblaScreen() {
           </SvgText>
         );
       })}
-      <Line x1={c} y1={c} x2={kx} y2={ky} stroke={needle} strokeWidth={3.5} strokeLinecap="round" />
-      <Circle cx={c} cy={c} r={6} fill={needle} />
-      {/* Kaaba marker */}
-      <Circle cx={kx} cy={ky} r={17} fill="#E3B341" stroke={isDark ? '#2A2A2C' : '#FFFFFF'} strokeWidth={3} />
-      <Rect x={kx - 8} y={ky - 8} width={16} height={16} rx={1.5} fill="#1A1A1C" />
-      <Rect x={kx - 8} y={ky - 3.5} width={16} height={2.5} fill="#E3B341" />
+      {/* Needle and Kaaba marker; not drawn at the Kaaba, where there is no direction to point. */}
+      {!atKaaba && (
+        <>
+          <Line x1={c} y1={c} x2={kx} y2={ky} stroke={needle} strokeWidth={3.5} strokeLinecap="round" />
+          <Circle cx={c} cy={c} r={6} fill={needle} />
+          <Circle cx={kx} cy={ky} r={17} fill="#E3B341" stroke={isDark ? '#2A2A2C' : '#FFFFFF'} strokeWidth={3} />
+          <Rect x={kx - 8} y={ky - 8} width={16} height={16} rx={1.5} fill="#1A1A1C" />
+          <Rect x={kx - 8} y={ky - 3.5} width={16} height={2.5} fill="#E3B341" />
+        </>
+      )}
     </Svg>
   );
 
@@ -122,11 +130,20 @@ export default function QiblaScreen() {
       }}
     >
       <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">Qibla</Text>
+        <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">{t('qibla.qibla')}</Text>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>from {city.name}</Text>
       </View>
 
-      {turn ? (
+      {atKaaba ? (
+        <View
+          style={[styles.turn, { backgroundColor: theme.active, shadowColor: theme.shadow }]}
+          accessible
+          accessibilityLabel={t('qibla.atKaaba')}
+          testID="qibla-at-kaaba"
+        >
+          <Text style={[styles.turnText, { color: theme.accentText }]}>{t('qibla.atKaaba')}</Text>
+        </View>
+      ) : turn ? (
         <View
           style={[styles.turn, { backgroundColor: turn.aligned ? theme.active : theme.surface, shadowColor: theme.shadow }]}
           accessibilityLiveRegion="polite"
@@ -157,11 +174,11 @@ export default function QiblaScreen() {
             onPress={retry}
             style={[styles.recal, { borderColor: theme.border }]}
             accessibilityRole="button"
-            accessibilityLabel="Restart compass"
+            accessibilityLabel={t('qibla.restartCompass')}
             testID="qibla-retry"
           >
             <RefreshCw size={16} color={theme.text} strokeWidth={1.8} />
-            <Text style={[styles.recalText, { color: theme.text }]}>Restart</Text>
+            <Text style={[styles.recalText, { color: theme.text }]}>{t('qibla.restart')}</Text>
           </TouchableOpacity>
         </View>
       </SectionCard>
@@ -172,29 +189,29 @@ export default function QiblaScreen() {
           onPress={retry}
           activeOpacity={0.7}
           accessibilityRole="button"
-          accessibilityLabel={`${error} Tap to try again`}
+          accessibilityLabel={`${/\.\s*$/.test(error) ? error : `${error}.`} Tap to try again`}
         >
           <AlertCircle size={18} color={theme.dangerText} strokeWidth={1.8} />
           <Text style={[styles.noticeText, { color: theme.dangerText }]}>
-            {error} The bearing below is still correct; use it with a separate compass.
+            {/\.\s*$/.test(error) ? error : `${error}.`}{atKaaba ? '' : ` ${t('qibla.bearingStillCorrect')}`}
           </Text>
         </TouchableOpacity>
       )}
 
       <View style={[styles.stats, { backgroundColor: theme.surface, shadowColor: theme.shadow }]}>
-        <View style={styles.stat} accessible accessibilityLabel={`Qibla bearing ${qiblaAngle.toFixed(1)} degrees from true north`}>
-          <Text style={[styles.statValue, { color: theme.text }]}>{qiblaAngle.toFixed(1)}°</Text>
-          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Qibla, true N</Text>
+        <View style={styles.stat} accessible accessibilityLabel={atKaaba ? 'Qibla bearing not applicable at the Kaaba' : `Qibla bearing ${qiblaAngle.toFixed(1)} degrees from true north`}>
+          <Text style={[styles.statValue, { color: theme.text }]}>{atKaaba ? '—' : `${qiblaAngle.toFixed(1)}°`}</Text>
+          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{t('qibla.qiblaTrueN')}</Text>
         </View>
         <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
         <View style={styles.stat} accessible accessibilityLabel={heading !== null ? `Phone heading ${Math.round(heading)} degrees` : 'Phone heading not available'}>
           <Text style={[styles.statValue, { color: theme.text }]}>{heading !== null ? `${Math.round(heading)}°` : '—'}</Text>
-          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Phone heading</Text>
+          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{t('qibla.phoneHeading')}</Text>
         </View>
         <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
         <View style={styles.stat} accessible accessibilityLabel={`Distance to the Kaaba ${Math.round(distance)} kilometres`}>
           <Text style={[styles.statValue, { color: theme.text }]}>{Math.round(distance).toLocaleString()} km</Text>
-          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>to the Kaaba</Text>
+          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{t('qibla.toTheKaaba')}</Text>
         </View>
       </View>
 

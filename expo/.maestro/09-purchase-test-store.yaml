@@ -1,0 +1,20 @@
+appId: net.cvidsproductions.prayercompanion
+name: Buy Premium in the RevenueCat Test Store (development build only)
+tags: [purchase, manual]
+---
+# Development build + EXPO_PUBLIC_REVENUECAT_TEST_API_KEY. The Test Store sheet's
+# button labels can change between SDK versions; adjust the two taps below if needed.
+- launchApp
+- tapOn: { id: "home-premium-cta" }
+- tapOn: { id: "paywall-purchase" }
+- extendedWaitUntil:
+    visible: ".*Test.*"
+    timeout: 15000
+- tapOn: "Purchase"
+- extendedWaitUntil:
+    visible: "Welcome to Premium"
+    timeout: 20000
+- tapOn: "Continue"
+- tapOn: "Quran"
+- tapOn: "Al-Baqarah"
+- assertNotVisible: "Unlock.*"

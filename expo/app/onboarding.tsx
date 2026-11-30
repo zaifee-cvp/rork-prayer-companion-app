@@ -11,13 +11,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  MapPin,
-  Calculator,
-  Bell,
-  ChevronRight,
-  Check,
-} from 'lucide-react-native';
+import { MapPin, Calculator, Bell, Check } from 'lucide-react-native';
+import { ChevronRight } from '@/components/ui/DirectionalIcons';
 import { Image } from 'react-native';
 import { useApp } from '@/providers/AppProvider';
 import EmptySearch from '@/components/EmptySearch';
@@ -27,6 +22,7 @@ import cities from '@/constants/cities';
 import { CALCULATION_METHODS } from '@/utils/prayer-times';
 import { locateOnce, formatCoordinate } from '@/utils/location';
 
+import { t } from '@/i18n';
 const STEPS = [
   { key: 'welcome', title: 'Prayer Companion', subtitle: 'Quran & Qibla — Your daily spiritual guide', icon: 'moon' },
   { key: 'location', title: 'Your Location', subtitle: 'For accurate prayer times', icon: 'map' },
@@ -100,9 +96,9 @@ export default function OnboardingScreen() {
                   resizeMode="contain"
                 />
               </View>
-              <Text style={[styles.welcomeTitle, { color: theme.text }]}>Prayer Companion: Quran & Qibla</Text>
+              <Text style={[styles.welcomeTitle, { color: theme.text }]}>{t('onboarding.prayerCompanionQuranQibla')}</Text>
               <Text style={[styles.welcomeSubtitle, { color: theme.textSecondary }]}>
-                Accurate prayer times, Qibla direction, Quran reading, and dhikr — beautifully crafted for your daily spiritual journey.
+                {t('onboarding.accuratePrayerTimesQiblaDirection')}
               </Text>
             </View>
           )}
@@ -127,7 +123,7 @@ export default function OnboardingScreen() {
               <View style={[styles.searchBox, { backgroundColor: theme.surfaceSecondary }]}>
                 <TextInput
                   style={[styles.searchInput, { color: theme.text }]}
-                  placeholder="Search cities..."
+                  placeholder={t('onboarding.searchCities')}
                   placeholderTextColor={theme.textTertiary}
                   value={citySearch}
                   onChangeText={setCitySearch}
@@ -136,14 +132,14 @@ export default function OnboardingScreen() {
               <FlatList
                 data={filteredCities.slice(0, 20)}
                 keyExtractor={(_, i) => String(i)}
-                ListEmptyComponent={citySearch.trim() ? <EmptySearch query={citySearch} noun="city" hint="Not listed? Tap Use my location above, or enter coordinates later in Settings." /> : null}
+                ListEmptyComponent={citySearch.trim() ? <EmptySearch query={citySearch} noun="city" hint={t('onboarding.notListedTapUseMy')} /> : null}
                 style={styles.listContainer}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => {
                   const idx = cities.indexOf(item);
                   const selected = !settings.customLocation && idx === settings.selectedCityIndex;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityState={{ selected: selected }} accessibilityRole="button"
                       style={[styles.listRow, selected && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.05)' }]}
                       onPress={() => updateSettings({ selectedCityIndex: idx, customLocation: null })}
                     >
@@ -168,7 +164,7 @@ export default function OnboardingScreen() {
                 {Object.entries(CALCULATION_METHODS).map(([key, method]) => {
                   const selected = key === settings.calculationMethod;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityState={{ selected: selected }} accessibilityRole="button"
                       key={key}
                       style={[styles.listRow, selected && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.05)' }]}
                       onPress={() => updateSettings({ calculationMethod: key })}
@@ -192,13 +188,13 @@ export default function OnboardingScreen() {
               <Calculator size={28} color={Colors.primary} strokeWidth={1.8} />
               <Text style={[styles.stepTitle, { color: theme.text }]}>{currentStep.title}</Text>
               <Text style={[styles.stepSubtitle, { color: theme.textSecondary }]}>
-                Choose your school of thought for Asr prayer time calculation
+                {t('onboarding.chooseYourSchoolOfThought')}
               </Text>
               <View style={styles.choiceCards}>
                 {(['shafi', 'hanafi'] as const).map((m) => {
                   const selected = settings.madhab === m;
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityState={{ selected: selected }} accessibilityRole="button"
                       key={m}
                       style={[
                         styles.choiceCard,
@@ -232,12 +228,12 @@ export default function OnboardingScreen() {
               <Bell size={28} color={Colors.primary} strokeWidth={1.8} />
               <Text style={[styles.stepTitle, { color: theme.text }]}>{currentStep.title}</Text>
               <Text style={[styles.stepSubtitle, { color: theme.textSecondary }]}>
-                Get notified when it is time to pray. You can customize this later in settings.
+                {t('onboarding.getNotifiedWhenItIs')}
               </Text>
               <View style={[styles.notifCard, { backgroundColor: theme.surface }]}>
                 <Bell size={36} color={Colors.primary} strokeWidth={1.5} />
                 <Text style={[styles.notifText, { color: theme.text }]}>
-                  Enable prayer notifications to never miss a prayer time
+                  {t('onboarding.enablePrayerNotificationsToNever')}
                 </Text>
               </View>
             </View>
@@ -246,17 +242,18 @@ export default function OnboardingScreen() {
 
         <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
           {step > 0 && (
-            <TouchableOpacity onPress={handleSkip} style={styles.skipBtn}>
-              <Text style={[styles.skipText, { color: theme.textSecondary }]}>Skip</Text>
+            <TouchableOpacity accessibilityRole="button" onPress={handleSkip} style={styles.skipBtn} testID="onboarding-skip">
+              <Text style={[styles.skipText, { color: theme.textSecondary }]}>{t('onboarding.skip')}</Text>
             </TouchableOpacity>
           )}
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[styles.nextBtn, { backgroundColor: Colors.primaryFill }]}
             onPress={handleNext}
+            testID="onboarding-next"
             activeOpacity={0.8}
           >
             <Text style={styles.nextText}>
-              {step === STEPS.length - 1 ? 'Get Started' : 'Continue'}
+              {step === STEPS.length - 1 ? t('onboarding.getStarted') : t('onboarding.continue')}
             </Text>
             <ChevronRight size={18} color="#fff" strokeWidth={2} />
           </TouchableOpacity>

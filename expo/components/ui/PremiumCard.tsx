@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Crown, ChevronRight } from 'lucide-react-native';
+import { Crown } from 'lucide-react-native';
+import { ChevronRight } from '@/components/ui/DirectionalIcons';
 import { useApp } from '@/providers/AppProvider';
 import { t } from '@/i18n';
 import Colors from '@/constants/colors';
@@ -21,7 +22,7 @@ export default function PremiumCard({ onPress, style }: { onPress: () => void; s
         style,
       ]}
       accessibilityRole="button"
-      accessibilityLabel="Premium. See plans"
+      accessibilityLabel={t('premiumCard.premiumSeePlans')}
       testID="home-premium-cta"
     >
       <View style={[styles.icon, { backgroundColor: isDark ? 'rgba(196,162,101,0.16)' : '#F4EAD3' }]}>

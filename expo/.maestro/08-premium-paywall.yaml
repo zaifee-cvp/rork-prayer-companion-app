@@ -1,0 +1,15 @@
+appId: net.cvidsproductions.prayercompanion
+name: Paywall shows annual plan only, store price, restore and manage
+tags: [purchase]
+---
+- launchApp
+- tapOn: { id: "home-premium-cta" }
+- assertVisible: "PRAYER COMPANION PREMIUM"
+- assertVisible: "365 Days of Faith.*"
+- assertVisible: ".*/ year"
+- assertNotVisible: "Monthly"
+- assertVisible: "Unlock Premium"
+- assertVisible: "Restore Purchases"
+- assertVisible: "Manage Subscription"
+- tapOn: { id: "paywall-continue-free" }
+- assertVisible: "Next Prayer.*"

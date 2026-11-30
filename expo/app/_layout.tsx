@@ -9,6 +9,7 @@ import { AppProvider, useApp } from "@/providers/AppProvider";
 import { ReviewProvider } from "@/providers/ReviewProvider";
 import Colors from "@/constants/colors";
 
+import { t } from '@/i18n';
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient({
@@ -44,10 +45,10 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, ErrorBounda
     if (this.state.hasError) {
       return (
         <View style={ebStyles.container}>
-          <Text style={ebStyles.title}>Something went wrong</Text>
+          <Text style={ebStyles.title}>{t('layout.somethingWentWrong')}</Text>
           <Text style={ebStyles.message}>{this.state.error?.message || 'An unexpected error occurred'}</Text>
-          <TouchableOpacity style={ebStyles.button} onPress={this.handleReset}>
-            <Text style={ebStyles.buttonText}>Try Again</Text>
+          <TouchableOpacity accessibilityRole="button" style={ebStyles.button} onPress={this.handleReset}>
+            <Text style={ebStyles.buttonText}>{t('layout.tryAgain')}</Text>
           </TouchableOpacity>
         </View>
       );

@@ -147,6 +147,12 @@ export const [AppProvider, useApp] = createContextHook(() => {
   const [rescheduleTick, setRescheduleTick] = useState<number>(0);
   const lastScheduledRef = useRef<number>(0);
   const RESCHEDULE_AFTER_MS = 15 * 60 * 1000;
+  // Device time zone: when it changes (travel, DST rule update, manual change) prayer
+  // times and every scheduled alert are recalculated straight away.
+  const readDeviceTz = () => {
+    try { return `${Intl.DateTimeFormat().resolvedOptions().timeZone}|${new Date().getTimezoneOffset()}`; } catch { return String(new Date().getTimezoneOffset()); }
+  };
+  const [deviceTz, setDeviceTz] = useState<string>(readDeviceTz);
   const queryClient = useQueryClient();
 
   const settingsQuery = useQuery({
@@ -187,6 +193,8 @@ export const [AppProvider, useApp] = createContextHook(() => {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState !== 'active') return;
+      const tz = readDeviceTz();
+      setDeviceTz((prev) => (prev === tz ? prev : tz));
       if (rcConfigured) {
         queryClient.invalidateQueries({ queryKey: ['rc-customer-info'] });
       }
@@ -319,7 +327,7 @@ export const [AppProvider, useApp] = createContextHook(() => {
       return -new Date().getTimezoneOffset() / 60;
     }
     return getTimezoneOffsetHours(settings.manualTimezone);
-  }, [settings.useDeviceTimezone, settings.manualTimezone, now]);
+  }, [settings.useDeviceTimezone, settings.manualTimezone, now, deviceTz]);
 
   const prayerTimes: PrayerTimesResult = useMemo(() => {
     return calculatePrayerTimes(
@@ -374,6 +382,7 @@ export const [AppProvider, useApp] = createContextHook(() => {
     city.lng,
     settings.useDeviceTimezone,
     settings.manualTimezone,
+    deviceTz,
     settings.calculationMethod,
     settings.madhab,
     settings.highLatRule,
@@ -381,6 +390,13 @@ export const [AppProvider, useApp] = createContextHook(() => {
   ]);
 
   const todayKey = now.toDateString();
+
+  // The clock ticks every minute; also catch a time zone change while the app is open.
+  useEffect(() => {
+    const tz = readDeviceTz();
+    setDeviceTz((prev) => (prev === tz ? prev : tz));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now]);
 
   useEffect(() => {
     if (!initialized) return;
@@ -419,6 +435,7 @@ export const [AppProvider, useApp] = createContextHook(() => {
     settings.azanAtPrayerTime,
     rescheduleTick,
     todayKey,
+    deviceTz,
   ]);
 
   useEffect(() => {

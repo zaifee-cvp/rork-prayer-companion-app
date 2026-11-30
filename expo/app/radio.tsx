@@ -16,12 +16,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Audio } from 'expo-av';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, Stack } from 'expo-router';
-import { ChevronLeft, Radio, Play, Pause, AlertCircle, Volume2, ListMusic, Check } from 'lucide-react-native';
+import { Radio, Play, Pause, AlertCircle, Volume2, ListMusic, Check } from 'lucide-react-native';
+import { ChevronLeft } from '@/components/ui/DirectionalIcons';
 import { DEFAULT_STATION, FEATURED_STATIONS, RADIO_CREDIT, RADIO_DIRECTORY_URL, RadioStation, parseDirectory, streamCandidates } from '@/constants/radio-stations';
 import { useApp } from '@/providers/AppProvider';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 
+import { t } from '@/i18n';
 const STATION_KEY = '@prayer_companion_radio_station';
 const DIRECTORY_KEY = '@prayer_companion_radio_directory';
 const DIRECTORY_TTL = 7 * 24 * 60 * 60 * 1000;
@@ -272,10 +274,10 @@ export default function RadioScreen() {
       <Stack.Screen options={{ headerShown: false }} />
 
       <View style={[styles.header, { paddingTop: insets.top + 4 }]}>
-        <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
+        <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.backBtn} accessibilityRole="button" accessibilityLabel={t('radio.goBack')}>
           <ChevronLeft size={22} color={theme.text} strokeWidth={1.8} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: theme.text }]}>Live Radio</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>{t('radio.liveRadio')}</Text>
         <View style={styles.headerRight} />
       </View>
 
@@ -334,7 +336,7 @@ export default function RadioScreen() {
           {radioState === 'playing' && (
             <View style={styles.liveIndicator}>
               <View style={styles.liveDot} />
-              <Text style={[styles.liveText, { color: theme.dangerText }]}>LIVE</Text>
+              <Text style={[styles.liveText, { color: theme.dangerText }]}>{t('radio.live')}</Text>
             </View>
           )}
         </View>
@@ -342,7 +344,7 @@ export default function RadioScreen() {
         <View style={styles.infoSection}>
           <Radio size={18} color={Colors.primary} strokeWidth={1.8} />
           <Text style={[styles.stationName, { color: theme.text }]}>{station.name}</Text>
-          <Text style={[styles.stationDesc, { color: theme.textSecondary }]}>Live Quran radio · needs internet</Text>
+          <Text style={[styles.stationDesc, { color: theme.textSecondary }]}>{t('radio.liveQuranRadioNeedsInternet')}</Text>
           <TouchableOpacity
             style={[styles.changeBtn, { borderColor: theme.border }]}
             onPress={openPicker}
@@ -351,21 +353,21 @@ export default function RadioScreen() {
             testID="radio-change-station"
           >
             <ListMusic size={16} color={theme.accentText} strokeWidth={1.8} />
-            <Text style={[styles.changeText, { color: theme.accentText }]}>Change station</Text>
+            <Text style={[styles.changeText, { color: theme.accentText }]}>{t('radio.changeStation')}</Text>
           </TouchableOpacity>
         </View>
 
         {radioState === 'error' ? (
           <View style={styles.errorSection}>
             <Text style={[styles.errorText, { color: theme.dangerText }]}>
-              This station is not responding. Try again or choose another station.
+              {t('radio.thisStationIsNotResponding')}
             </Text>
-            <TouchableOpacity style={[styles.actionBtn, { backgroundColor: Colors.primaryFill }]} onPress={handleRetry} activeOpacity={0.7}>
-              <Text style={styles.actionBtnText}>Try Again</Text>
+            <TouchableOpacity accessibilityRole="button" style={[styles.actionBtn, { backgroundColor: Colors.primaryFill }]} onPress={handleRetry} activeOpacity={0.7}>
+              <Text style={styles.actionBtnText}>{t('radio.tryAgain')}</Text>
             </TouchableOpacity>
           </View>
         ) : (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             style={[
               styles.actionBtn,
               {
@@ -383,12 +385,12 @@ export default function RadioScreen() {
             ) : radioState === 'playing' ? (
               <>
                 <Volume2 size={16} color={Colors.danger} strokeWidth={1.8} />
-                <Text style={[styles.actionBtnText, { color: theme.dangerText }]}>Stop Listening</Text>
+                <Text style={[styles.actionBtnText, { color: theme.dangerText }]}>{t('radio.stopListening')}</Text>
               </>
             ) : (
               <>
                 <Play size={16} color="#fff" strokeWidth={2} />
-                <Text style={styles.actionBtnText}>Start Listening</Text>
+                <Text style={styles.actionBtnText}>{t('radio.startListening')}</Text>
               </>
             )}
           </TouchableOpacity>
@@ -404,19 +406,19 @@ export default function RadioScreen() {
       <Modal visible={pickerOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setPickerOpen(false)}>
         <View style={[styles.sheet, { backgroundColor: theme.background }]}>
           <View style={[styles.sheetHeader, { borderBottomColor: theme.border }]}>
-            <Text style={[styles.sheetTitle, { color: theme.text }]}>Choose a station</Text>
+            <Text style={[styles.sheetTitle, { color: theme.text }]}>{t('radio.chooseAStation')}</Text>
             <TouchableOpacity onPress={() => setPickerOpen(false)} style={styles.sheetDone} accessibilityRole="button" testID="radio-picker-done">
-              <Text style={[styles.sheetDoneText, { color: theme.accentText }]}>Done</Text>
+              <Text style={[styles.sheetDoneText, { color: theme.accentText }]}>{t('radio.done')}</Text>
             </TouchableOpacity>
           </View>
           <View style={[styles.searchBox, { backgroundColor: theme.surfaceSecondary }]}>
             <TextInput
               style={[styles.searchInput, { color: theme.text }]}
-              placeholder="Search stations"
+              placeholder={t('radio.searchStations')}
               placeholderTextColor={theme.textTertiary}
               value={query}
               onChangeText={setQuery}
-              accessibilityLabel="Search stations"
+              accessibilityLabel={t('radio.searchStations')}
               testID="radio-search"
             />
           </View>
@@ -434,7 +436,7 @@ export default function RadioScreen() {
               directoryState === 'loading' ? (
                 <View style={styles.sheetNote}><ActivityIndicator color={theme.accentText} /></View>
               ) : directoryState === 'error' ? (
-                <Text style={[styles.sheetNoteText, { color: theme.textSecondary }]}>More stations could not be loaded. Check your connection and open this list again.</Text>
+                <Text style={[styles.sheetNoteText, { color: theme.textSecondary }]}>{t('radio.moreStationsCouldNotBe')}</Text>
               ) : null
             }
             renderItem={({ item }) => {

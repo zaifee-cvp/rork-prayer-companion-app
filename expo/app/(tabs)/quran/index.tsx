@@ -10,7 +10,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Search, Lock, Star, Globe, Check, Radio, ChevronRight } from 'lucide-react-native';
+import { Search, Lock, Star, Globe, Check, Radio } from 'lucide-react-native';
+import { ChevronRight } from '@/components/ui/DirectionalIcons';
 import { useApp } from '@/providers/AppProvider';
 import EmptySearch from '@/components/EmptySearch';
 import Colors from '@/constants/colors';
@@ -24,6 +25,7 @@ import {
   QuranTranslation,
 } from '@/constants/quran-translations';
 
+import { t } from '@/i18n';
 type TabType = 'surah' | 'juz' | 'translation';
 
 export default function QuranScreen() {
@@ -99,7 +101,7 @@ export default function QuranScreen() {
     ({ item }: { item: SurahMeta }) => {
       const accessible = isAccessible(item.number);
       return (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           style={[styles.surahRow, { backgroundColor: theme.surface }]}
           onPress={() => handlePress(item)}
           activeOpacity={0.7}
@@ -134,7 +136,7 @@ export default function QuranScreen() {
     ({ item }: { item: QuranTranslation }) => {
       const isSelected = item.id === settings.quranTranslationId;
       return (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityState={{ selected: isSelected }} accessibilityRole="button"
           style={[
             styles.translationRow,
             { backgroundColor: isSelected ? (isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.05)') : theme.surface },
@@ -182,7 +184,7 @@ export default function QuranScreen() {
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.titleRow}>
           <View style={styles.titleCol}>
-            <Text style={[styles.title, { color: theme.text }]}>Quran</Text>
+            <Text style={[styles.title, { color: theme.text }]}>{t('quran.quran')}</Text>
             <Text style={[styles.subtitle, { color: theme.textTertiary }]}>
               {settings.isPremium ? 'Read with clarity and focus.' : `${PREVIEW_SURAHS.length} preview surahs · Read with clarity and focus.`}
             </Text>
@@ -211,7 +213,7 @@ export default function QuranScreen() {
 
         <View style={styles.tabs}>
           {(['surah', 'juz', 'translation'] as TabType[]).map((tab) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={tab}
               style={[styles.tab, activeTab === tab && [styles.tabActive, { backgroundColor: isDark ? 'rgba(107,158,145,0.12)' : 'rgba(107,158,145,0.08)' }]]}
               onPress={() => { setActiveTab(tab); setSearch(''); }}
@@ -220,7 +222,7 @@ export default function QuranScreen() {
                 <View style={styles.tabInner}>
                   <Globe size={13} color={activeTab === tab ? Colors.primary : theme.textSecondary} strokeWidth={1.8} />
                   <Text style={[styles.tabText, { color: activeTab === tab ? theme.accentText : theme.textSecondary }]}>
-                    Translation
+                    {t('quran.translation')}
                   </Text>
                 </View>
               ) : (
@@ -233,7 +235,7 @@ export default function QuranScreen() {
         </View>
       </View>
 
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button"
         style={[styles.radioButton, { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.05)', borderColor: isDark ? 'rgba(107,158,145,0.15)' : 'rgba(107,158,145,0.1)' }]}
         onPress={() => router.push('/radio' as any)}
         activeOpacity={0.7}
@@ -243,8 +245,8 @@ export default function QuranScreen() {
           <Radio size={14} color="#fff" strokeWidth={2} />
         </View>
         <View style={styles.radioButtonInfo}>
-          <Text style={[styles.radioButtonTitle, { color: theme.text }]}>Live Quran Radio</Text>
-          <Text style={[styles.radioButtonSub, { color: theme.textTertiary }]} numberOfLines={1}>Tap to listen live</Text>
+          <Text style={[styles.radioButtonTitle, { color: theme.text }]}>{t('quran.liveQuranRadio')}</Text>
+          <Text style={[styles.radioButtonSub, { color: theme.textTertiary }]} numberOfLines={1}>{t('quran.tapToListenLive')}</Text>
         </View>
         <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
       </TouchableOpacity>
@@ -254,7 +256,7 @@ export default function QuranScreen() {
           data={filtered}
           renderItem={renderSurah}
           keyExtractor={(item) => String(item.number)}
-          ListEmptyComponent={search.trim() ? <EmptySearch query={search} noun="surah" hint="Try the English name, the meaning, or the surah number." /> : null}
+          ListEmptyComponent={search.trim() ? <EmptySearch query={search} noun="surah" hint={t('quran.tryTheEnglishNameThe')} /> : null}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={() => <View style={{ height: 6 }} />}
@@ -266,7 +268,7 @@ export default function QuranScreen() {
             const accessible = isAccessible(juz.startSurah);
             const startSurah = surahs.find((s) => s.number === juz.startSurah);
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 style={[styles.juzRow, { backgroundColor: theme.surface }]}
                 onPress={() => {
                   if (!accessible) { router.push('/paywall' as any); return; }
