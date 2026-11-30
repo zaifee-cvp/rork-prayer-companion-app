@@ -34,6 +34,12 @@ export default {
     accentText: '#51786E',
     goldText: '#856E45',
     dangerText: '#BD4D45',
+    // Redesign tokens
+    active: '#EAF2EF',
+    heroFrom: '#51786E',
+    heroTo: '#41675D',
+    decor: 'rgba(107,158,145,0.12)',
+    shadow: 'rgba(32,37,36,0.06)',
   },
   dark: {
     background: '#1A1A1C',
@@ -50,5 +56,10 @@ export default {
     accentText: primaryLight,
     goldText: gold,
     dangerText: '#E07068',
+    active: 'rgba(123,175,162,0.16)',
+    heroFrom: '#47766C',
+    heroTo: '#33584F',
+    decor: 'rgba(123,175,162,0.10)',
+    shadow: 'rgba(0,0,0,0.35)',
   },
 };

@@ -1,17 +1,34 @@
 import { Tabs } from "expo-router";
-import { Home, Clock, Compass, BookOpen, Settings } from "lucide-react-native";
+import { Home, Clock, Compass, BookOpen, LayoutGrid } from "lucide-react-native";
 import React from "react";
-import { Platform } from "react-native";
+import { Platform, View, StyleSheet } from "react-native";
 import { useApp } from "@/providers/AppProvider";
 
+type IconType = typeof Home;
+
+/** Tab icon with a small indicator bar under the active tab. */
+function TabIcon({ Icon, color, size, focused }: { Icon: IconType; color: string; size: number; focused: boolean }) {
+  return (
+    <View style={styles.iconWrap}>
+      <Icon size={size - 2} color={color} strokeWidth={focused ? 2.1 : 1.8} />
+      <View style={[styles.indicator, { backgroundColor: focused ? color : 'transparent' }]} />
+    </View>
+  );
+}
+
 export default function TabLayout() {
-  const { theme, isDark } = useApp();
+  const { theme } = useApp();
+
+  const icon = (Icon: IconType) =>
+    function TabBarIcon({ color, size, focused }: { color: string; size: number; focused: boolean }) {
+      return <TabIcon Icon={Icon} color={color} size={size} focused={focused} />;
+    };
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: isDark ? '#7BAFA2' : '#6B9E91',
+        tabBarActiveTintColor: theme.accentText,
         tabBarInactiveTintColor: theme.tabBarInactive,
         tabBarStyle: {
           backgroundColor: theme.tabBar,
@@ -19,50 +36,25 @@ export default function TabLayout() {
           borderTopWidth: 0.5,
           elevation: 0,
           shadowOpacity: 0,
-          ...(Platform.OS === 'web' ? { height: 60 } : {}),
+          ...(Platform.OS === 'web' ? { height: 64 } : {}),
         },
         tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '500' as const,
-          letterSpacing: 0.2,
+          fontSize: 11,
+          fontWeight: '600' as const,
+          letterSpacing: 0.1,
         },
       }}
     >
-      <Tabs.Screen
-        name="(home)"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color, size }) => <Home size={size - 2} color={color} strokeWidth={1.8} />,
-        }}
-      />
-      <Tabs.Screen
-        name="prayer"
-        options={{
-          title: "Prayer",
-          tabBarIcon: ({ color, size }) => <Clock size={size - 2} color={color} strokeWidth={1.8} />,
-        }}
-      />
-      <Tabs.Screen
-        name="qibla"
-        options={{
-          title: "Qibla",
-          tabBarIcon: ({ color, size }) => <Compass size={size - 2} color={color} strokeWidth={1.8} />,
-        }}
-      />
-      <Tabs.Screen
-        name="quran"
-        options={{
-          title: "Quran",
-          tabBarIcon: ({ color, size }) => <BookOpen size={size - 2} color={color} strokeWidth={1.8} />,
-        }}
-      />
-      <Tabs.Screen
-        name="more"
-        options={{
-          title: "More",
-          tabBarIcon: ({ color, size }) => <Settings size={size - 2} color={color} strokeWidth={1.8} />,
-        }}
-      />
+      <Tabs.Screen name="(home)" options={{ title: "Home", tabBarIcon: icon(Home) }} />
+      <Tabs.Screen name="prayer" options={{ title: "Prayer", tabBarIcon: icon(Clock) }} />
+      <Tabs.Screen name="qibla" options={{ title: "Qibla", tabBarIcon: icon(Compass) }} />
+      <Tabs.Screen name="quran" options={{ title: "Quran", tabBarIcon: icon(BookOpen) }} />
+      <Tabs.Screen name="more" options={{ title: "More", tabBarIcon: icon(LayoutGrid) }} />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  iconWrap: { alignItems: 'center', justifyContent: 'center', gap: 3 },
+  indicator: { width: 16, height: 3, borderRadius: 2 },
+});
