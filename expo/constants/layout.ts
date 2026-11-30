@@ -11,3 +11,9 @@ export const screenPadding = 20;
 export function isRoomy(width: number, fontScale: number): boolean {
   return width >= 390 && fontScale <= 1.15;
 }
+
+/** Narrow-but-normal phones (>= 340dp, default-ish text): fit 4 compact shortcuts and
+ * two slim tiles per row. Below this, or with large text, they stack. */
+export function fitsCompactRow(width: number, fontScale: number): boolean {
+  return width >= 340 && fontScale <= 1.15;
+}

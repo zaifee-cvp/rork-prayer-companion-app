@@ -1,74 +1,56 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Crown, Check, ArrowRight } from 'lucide-react-native';
+import { Crown, ChevronRight } from 'lucide-react-native';
 import { useApp } from '@/providers/AppProvider';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import { radius, space, touch } from '@/constants/layout';
-import { PREMIUM_FEATURES } from '@/constants/premium';
 
-/** In-flow Premium card (never floats over content). Lists only real entitlements. */
+/** Slim in-flow Premium row (never floats over content). Opens the paywall. The
+ * one-line summary matches real entitlements (constants/premium.ts); no price here. */
 export default function PremiumCard({ onPress, style }: { onPress: () => void; style?: object }) {
   const { theme, isDark } = useApp();
   return (
-    <View
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.85}
       style={[
         styles.card,
         { backgroundColor: isDark ? 'rgba(196,162,101,0.10)' : '#FBF7EE', borderColor: isDark ? 'rgba(196,162,101,0.25)' : '#EFE3C8' },
         style,
       ]}
+      accessibilityRole="button"
+      accessibilityLabel="Premium. See plans"
+      testID="home-premium-cta"
     >
-      <View style={styles.head}>
-        <Crown size={26} color={Colors.gold} strokeWidth={1.8} />
-        <View style={styles.headText}>
-          <Text style={[styles.kicker, { color: theme.textSecondary }]}>Upgrade to</Text>
-          <Text style={[styles.title, { color: theme.goldText }]}>Premium</Text>
-        </View>
+      <View style={[styles.icon, { backgroundColor: isDark ? 'rgba(196,162,101,0.16)' : '#F4EAD3' }]}>
+        <Crown size={20} color={Colors.gold} strokeWidth={1.8} />
       </View>
-      <View style={styles.list}>
-        {PREMIUM_FEATURES.slice(0, 3).map((f) => (
-          <View key={f.key} style={styles.item}>
-            <View style={[styles.check, { backgroundColor: theme.active }]}>
-              <Check size={12} color={theme.accentText} strokeWidth={2.6} />
-            </View>
-            <Text style={[styles.itemText, { color: theme.text }]}>{f.short}</Text>
-          </View>
-        ))}
+      <View style={styles.text}>
+        <Text style={[styles.title, { color: theme.goldText }]}>Premium</Text>
+        <Text style={[styles.sub, { color: theme.textSecondary }]}>Full Quran and all alerts</Text>
       </View>
-      <TouchableOpacity
-        style={[styles.cta, { backgroundColor: Colors.primaryFill }]}
-        onPress={onPress}
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel="See Premium plans"
-        testID="home-premium-cta"
-      >
-        <Text style={styles.ctaText}>See Premium</Text>
-        <ArrowRight size={16} color="#fff" strokeWidth={2} />
-      </TouchableOpacity>
-    </View>
+      <Text style={[styles.cta, { color: theme.accentText }]}>See plans</Text>
+      <ChevronRight size={16} color={theme.accentText} strokeWidth={1.8} />
+    </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: space.lg, gap: space.md },
-  head: { flexDirection: 'row' as const, alignItems: 'center', gap: space.md },
-  headText: { flexShrink: 1 },
-  kicker: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.medium },
-  title: { fontFamily: fontFamily.system, fontSize: 22, fontWeight: fw.bold, letterSpacing: -0.4 },
-  list: { gap: space.sm },
-  item: { flexDirection: 'row' as const, alignItems: 'center', gap: space.sm },
-  check: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  itemText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, flexShrink: 1 },
-  cta: {
-    minHeight: touch.min,
-    borderRadius: radius.pill,
+  card: {
     flexDirection: 'row' as const,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingHorizontal: space.lg,
-    marginTop: 'auto',
+    gap: space.sm,
+    minHeight: touch.min + 12,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    paddingVertical: space.sm,
+    paddingLeft: space.md,
+    paddingRight: space.sm,
   },
-  ctaText: { fontFamily: fontFamily.system, color: '#fff', fontSize: 15, fontWeight: fw.semibold },
+  icon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  text: { flex: 1 },
+  title: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.bold },
+  cta: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.semibold },
+  sub: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium, marginTop: 1 },
 });

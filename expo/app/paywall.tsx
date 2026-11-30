@@ -9,6 +9,7 @@ import {
   Animated,
   Linking,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { PREMIUM_FEATURES } from '@/constants/premium';
@@ -23,7 +24,10 @@ import {
   CalendarDays,
   Flame,
   RotateCcw,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react-native';
+import { fitsCompactRow } from '@/constants/layout';
 import { useApp } from '@/providers/AppProvider';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
@@ -75,6 +79,10 @@ export default function PaywallScreen() {
   const [selectedPlan, setSelectedPlan] = useState<PlanType>('yearly');
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const [trialIneligible, setTrialIneligible] = useState<boolean>(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const { width, fontScale } = useWindowDimensions();
+  // Plans side by side on normal phones so features, plans and the button fit one screen.
+  const pair = fitsCompactRow(width, fontScale);
 
   useEffect(() => {
     Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }).start();
@@ -157,17 +165,17 @@ export default function PaywallScreen() {
       </TouchableOpacity>
 
       <Animated.ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 56, paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}
         style={{ opacity: fadeAnim }}
       >
         <View style={[styles.crownCircle, { backgroundColor: isDark ? 'rgba(196,162,101,0.12)' : 'rgba(196,162,101,0.1)' }]}>
-          <Crown size={28} color={Colors.gold} strokeWidth={1.8} />
+          <Crown size={24} color={Colors.gold} strokeWidth={1.8} />
         </View>
 
         <Text style={[styles.title, { color: theme.text }]}>Unlock the full{"\n"}Prayer Companion</Text>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          Every feature in the app, on one simple subscription.
+          Everything in the app, on one subscription.
         </Text>
 
         <View style={styles.featuresSection}>
@@ -179,17 +187,15 @@ export default function PaywallScreen() {
                 </View>
                 <Text style={[styles.featureLabel, { color: theme.text }]}>{feat.label}</Text>
               </View>
-              {idx < FEATURES.length - 1 && (
-                <View style={[styles.featureDivider, { backgroundColor: theme.border }]} />
-              )}
             </View>
           ))}
         </View>
 
-        <View style={styles.planSection}>
+        <View style={[styles.planSection, pair && styles.planSectionPair]}>
           <TouchableOpacity
             style={[
               styles.planCard,
+              pair && styles.planCardPair,
               {
                 backgroundColor: theme.surface,
                 borderColor: selectedPlan === 'yearly' ? Colors.gold : theme.border,
@@ -199,13 +205,15 @@ export default function PaywallScreen() {
             onPress={() => setSelectedPlan('yearly')}
             activeOpacity={0.8}
             testID="plan-yearly"
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selectedPlan === 'yearly' }}
           >
             <View style={styles.planBadge}>
               <View style={[styles.badgeBg, { backgroundColor: Colors.gold }]}>
                 <Text style={styles.badgeText}>BEST VALUE</Text>
               </View>
             </View>
-            <View style={styles.planContent}>
+            <View style={[styles.planContent, pair && styles.planContentPair]}>
               <View style={styles.planLeft}>
                 <View style={[styles.radioOuter, selectedPlan === 'yearly' && { borderColor: Colors.gold }]}>
                   {selectedPlan === 'yearly' && <View style={[styles.radioInner, { backgroundColor: Colors.gold }]} />}
@@ -215,11 +223,11 @@ export default function PaywallScreen() {
                   {trial ? (
                     <Text style={[styles.planTrial, { color: theme.accentText }]}>{trial} free trial</Text>
                   ) : (
-                    <Text style={[styles.planSubtext, { color: theme.textTertiary }]}>Billed once a year</Text>
+                    <Text style={[styles.planSubtext, { color: theme.textTertiary }]}>Billed yearly</Text>
                   )}
                 </View>
               </View>
-              <View style={styles.planRight}>
+              <View style={[styles.planRight, pair && styles.planRightPair]}>
                 <Text style={[styles.planPrice, { color: theme.text }]}>{yearlyPrice}</Text>
                 <Text style={[styles.planPeriod, { color: theme.textTertiary }]}>/year</Text>
               </View>
@@ -229,6 +237,7 @@ export default function PaywallScreen() {
           <TouchableOpacity
             style={[
               styles.planCard,
+              pair && styles.planCardPair,
               {
                 backgroundColor: theme.surface,
                 borderColor: selectedPlan === 'monthly' ? Colors.primary : theme.border,
@@ -238,18 +247,20 @@ export default function PaywallScreen() {
             onPress={() => setSelectedPlan('monthly')}
             activeOpacity={0.8}
             testID="plan-monthly"
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selectedPlan === 'monthly' }}
           >
-            <View style={styles.planContent}>
+            <View style={[styles.planContent, pair && styles.planContentPair]}>
               <View style={styles.planLeft}>
                 <View style={[styles.radioOuter, selectedPlan === 'monthly' && { borderColor: Colors.primary }]}>
                   {selectedPlan === 'monthly' && <View style={[styles.radioInner, { backgroundColor: Colors.primaryFill }]} />}
                 </View>
                 <View style={{ flexShrink: 1 }}>
                   <Text style={[styles.planName, { color: theme.text }]}>Monthly</Text>
-                  <Text style={[styles.planSubtext, { color: theme.textTertiary }]}>No commitment</Text>
+                  <Text style={[styles.planSubtext, { color: theme.textTertiary }]}>Cancel anytime</Text>
                 </View>
               </View>
-              <View style={styles.planRight}>
+              <View style={[styles.planRight, pair && styles.planRightPair]}>
                 <Text style={[styles.planPrice, { color: theme.text }]}>{monthlyPrice}</Text>
                 <Text style={[styles.planPeriod, { color: theme.textTertiary }]}>/month</Text>
               </View>
@@ -289,28 +300,8 @@ export default function PaywallScreen() {
           </Text>
         )}
 
-        <View style={styles.comparisonSection}>
-          <Text style={[styles.comparisonTitle, { color: theme.text }]}>Compare Plans</Text>
-          <View style={styles.comparisonHeader}>
-            <Text style={[styles.compHeaderLabel, { color: theme.textTertiary }]}></Text>
-            <Text style={[styles.compHeaderValue, { color: theme.textTertiary }]}>FREE</Text>
-            <Text style={[styles.compHeaderValue, { color: theme.goldText }]}>PRO</Text>
-          </View>
-          {COMPARISON.map((feat, idx) => (
-            <View key={idx} style={[styles.compRow, { borderBottomColor: theme.border }]}>
-              <Text style={[styles.compLabel, { color: theme.text }]}>{feat.label}</Text>
-              <View style={styles.compValue}>
-                {feat.free ? <Check size={15} color={Colors.primary} strokeWidth={2} /> : <X size={15} color={Colors.danger} strokeWidth={1.8} />}
-              </View>
-              <View style={styles.compValue}>
-                <Check size={15} color={Colors.primary} strokeWidth={2} />
-              </View>
-            </View>
-          ))}
-        </View>
-
-        <TouchableOpacity style={styles.restoreBtn} onPress={handleRestore} disabled={isWorking} testID="paywall-restore">
-          <RotateCcw size={13} color={Colors.primary} strokeWidth={1.8} />
+        <TouchableOpacity style={styles.restoreBtn} onPress={handleRestore} disabled={isWorking} testID="paywall-restore" accessibilityRole="button">
+          <RotateCcw size={14} color={theme.accentText} strokeWidth={1.8} />
           <Text style={[styles.restoreText, { color: theme.accentText }]}>Restore Purchase</Text>
         </TouchableOpacity>
 
@@ -333,6 +324,38 @@ export default function PaywallScreen() {
           </TouchableOpacity>
         </View>
 
+        <View style={styles.comparisonSection}>
+          <TouchableOpacity
+            onPress={() => setCompareOpen((o) => !o)}
+            style={styles.compareToggle}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: compareOpen }}
+            testID="paywall-compare"
+          >
+            <Text style={[styles.comparisonTitle, { color: theme.text }]}>Compare Free and Premium</Text>
+            {compareOpen ? <ChevronUp size={18} color={theme.textSecondary} strokeWidth={1.8} /> : <ChevronDown size={18} color={theme.textSecondary} strokeWidth={1.8} />}
+          </TouchableOpacity>
+          {compareOpen && (<>
+          <View style={styles.comparisonHeader}>
+            <Text style={[styles.compHeaderLabel, { color: theme.textTertiary }]}></Text>
+            <Text style={[styles.compHeaderValue, { color: theme.textTertiary }]}>FREE</Text>
+            <Text style={[styles.compHeaderValue, { color: theme.goldText }]}>PRO</Text>
+          </View>
+          {COMPARISON.map((feat, idx) => (
+            <View key={idx} style={[styles.compRow, { borderBottomColor: theme.border }]}>
+              <Text style={[styles.compLabel, { color: theme.text }]}>{feat.label}</Text>
+              <View style={styles.compValue}>
+                {feat.free ? <Check size={15} color={Colors.primary} strokeWidth={2} /> : <X size={15} color={Colors.danger} strokeWidth={1.8} />}
+              </View>
+              <View style={styles.compValue}>
+                <Check size={15} color={Colors.primary} strokeWidth={2} />
+              </View>
+            </View>
+          ))}
+          </>)}
+        </View>
+
+
         {offeringsLoading && (
           <View style={styles.loadingOverlay}>
             <ActivityIndicator color={Colors.primary} />
@@ -349,19 +372,23 @@ const styles = StyleSheet.create({
   closeBtn: { position: 'absolute' as const, right: 16, zIndex: 10 },
   closeBg: { width: 34, height: 34, borderRadius: 17, justifyContent: 'center', alignItems: 'center' },
   scroll: { paddingHorizontal: 20, alignItems: 'center' },
-  crownCircle: { width: 64, height: 64, borderRadius: 20, justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
-  title: { fontFamily: fontFamily.system, fontSize: 26, fontWeight: fw.bold, textAlign: 'center' as const, letterSpacing: -0.4, lineHeight: 32 },
-  subtitle: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.regular, textAlign: 'center' as const, marginTop: 10, lineHeight: 22, maxWidth: 290, color: undefined },
-  featuresSection: { width: '100%', marginTop: 32, gap: 16 },
+  crownCircle: { width: 44, height: 44, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginBottom: 8 },
+  title: { fontFamily: fontFamily.system, fontSize: 24, fontWeight: fw.bold, textAlign: 'center' as const, letterSpacing: -0.4, lineHeight: 30 },
+  subtitle: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.regular, textAlign: 'center' as const, marginTop: 6, lineHeight: 20, maxWidth: 300, color: undefined },
+  featuresSection: { width: '100%', marginTop: 20, gap: 8 },
   featureRow: { flexDirection: 'row' as const, alignItems: 'center', gap: 14 },
-  featureIcon: { width: 34, height: 34, borderRadius: 11, justifyContent: 'center', alignItems: 'center' },
+  featureIcon: { width: 32, height: 32, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
   featureLabel: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.regular, flex: 1 },
-  planSection: { width: '100%', marginTop: 32, gap: 14, alignItems: 'center' },
+  planSection: { width: '100%', marginTop: 20, gap: 12, alignItems: 'center' },
+  planSectionPair: { flexDirection: 'row' as const, alignItems: 'stretch' },
+  planCardPair: { flex: 1, width: undefined },
+  planContentPair: { flexDirection: 'column' as const, alignItems: 'flex-start', justifyContent: 'flex-start', gap: 10, padding: 16, paddingTop: 22 },
+  planRightPair: { flexDirection: 'row' as const, alignItems: 'baseline' as const, flexWrap: 'wrap' as const, gap: 2 },
   planCard: { width: '100%', borderRadius: 20, overflow: 'hidden' },
   planBadge: { position: 'absolute' as const, top: -1, right: 12, zIndex: 1 },
   badgeBg: { paddingHorizontal: 10, paddingVertical: 4, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
   badgeText: { fontFamily: fontFamily.system, color: Colors.onGold, fontSize: 9, fontWeight: fw.bold, letterSpacing: 0.8 },
-  planContent: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'space-between', padding: 20 },
+  planContent: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'space-between', padding: 18 },
   planLeft: { flexDirection: 'row' as const, alignItems: 'center', gap: 12, flexShrink: 1, marginRight: 12 },
   radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#7A7A7D', justifyContent: 'center', alignItems: 'center' },
   radioInner: { width: 10, height: 10, borderRadius: 5 },
@@ -371,23 +398,23 @@ const styles = StyleSheet.create({
   planRight: { alignItems: 'flex-end' as const },
   planPrice: { fontFamily: fontFamily.system, fontSize: 20, fontWeight: fw.bold, letterSpacing: -0.3 },
   planPeriod: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular },
-  purchaseBtn: { width: '100%', borderRadius: 16, paddingVertical: 20, alignItems: 'center', justifyContent: 'center', marginTop: 28, minHeight: 60, shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 6 },
+  purchaseBtn: { width: '100%', borderRadius: 16, paddingVertical: 16, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', marginTop: 16, minHeight: 56, shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 6 },
   purchaseBtnDisabled: { opacity: 0.7 },
   purchaseText: { fontFamily: fontFamily.system, color: '#fff', fontSize: 16, fontWeight: fw.semibold, textAlign: 'center' as const },
   trialNote: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, textAlign: 'center' as const, marginTop: 8 },
-  featureDivider: { height: StyleSheet.hairlineWidth, marginLeft: 48, marginVertical: 2 },
-  comparisonSection: { width: '100%', marginTop: 36 },
-  comparisonTitle: { fontFamily: fontFamily.system, fontSize: 18, fontWeight: fw.bold, letterSpacing: -0.2, marginBottom: 14 },
+  comparisonSection: { width: '100%', marginTop: 8 },
+  compareToggle: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'space-between', minHeight: 48 },
+  comparisonTitle: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.semibold, letterSpacing: -0.2, flexShrink: 1 },
   comparisonHeader: { flexDirection: 'row' as const, paddingVertical: 8 },
   compHeaderLabel: { flex: 1, fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium },
   compHeaderValue: { width: 56, textAlign: 'center' as const, fontFamily: fontFamily.system, fontSize: 10, fontWeight: fw.bold, letterSpacing: 0.6 },
   compRow: { flexDirection: 'row' as const, alignItems: 'center', paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   compLabel: { flex: 1, fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular },
   compValue: { width: 56, alignItems: 'center' },
-  restoreBtn: { marginTop: 24, paddingVertical: 12, flexDirection: 'row' as const, alignItems: 'center', gap: 6 },
+  restoreBtn: { marginTop: 4, minHeight: 48, paddingHorizontal: 12, flexDirection: 'row' as const, alignItems: 'center', gap: 6 },
   restoreText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium },
-  legalText: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.regular, textAlign: 'center' as const, marginTop: 12, lineHeight: 15, paddingHorizontal: 8 },
-  legalLinks: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 14, paddingBottom: 8 },
+  legalText: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.regular, textAlign: 'center' as const, marginTop: 4, lineHeight: 15, paddingHorizontal: 4 },
+  legalLinks: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 8 },
   legalLink: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium, textDecorationLine: 'underline' as const },
   loadingOverlay: { marginTop: 16, alignItems: 'center', gap: 8 },
   loadingText: { fontFamily: fontFamily.system, fontSize: 13 },

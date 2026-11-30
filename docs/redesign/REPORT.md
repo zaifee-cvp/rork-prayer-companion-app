@@ -90,3 +90,24 @@ month stepping from the 31st, per-date offsets, Isha-to-Fajr rollover, Premium l
   batch 3 depends on batch 1-2 components).
 - Backup tags `backup-30-Nov-2026-b5..b7` exist in the working clone only (tags can't be pushed
   from this environment); use the commit hashes above.
+
+## Fit to screen (30 Nov 2026, batch 8)
+
+Request: each page fits without scrolling. Approach chosen: compact to fit at normal text size; large text scrolls instead of cutting text; long content pages still scroll.
+
+| Screen | 360x740 | 390x740 | 430x740 | Notes |
+|---|---|---|---|---|
+| Home | FITS | FITS | FITS | One-row header (city under app name, tap to change). Compact hero. Date is the timetable title; whole title row opens Prayer. Rows spread evenly on tall phones. Qibla bearing shown in the Qibla tile; Continue Reading shown in the Quran tile. Slim Premium row (free users only). |
+| Prayer | FITS | FITS | FITS | Next-prayer strip, one date block, bells kept at 48dp. Monthly timetable moved to its own page (`/prayer/monthly`), same Premium gate and 3-row teaser. |
+| Qibla | FITS | FITS | FITS | Dial size = height left after the other content (200 to 320dp). Bearing, phone heading, distance in one row. Tips collapsed; label turns gold "Calibrate your compass" when accuracy is not high. |
+| Dhikr | FITS | FITS | FITS | Ring sized from screen height (150 to 200dp). Sequence shown as a 5-step progress strip. Hadith on completion scrolls. |
+| Paywall | purchase area fits | same | same | Features, both plans, purchase button and Restore are above the fold. The auto-renew terms and the collapsible Free vs Premium comparison sit below and scroll (terms kept in full). |
+| Monthly, Quran list, surah, More, Radio | scroll | | | Long by nature, unchanged. |
+
+Below 340dp wide (e.g. 320) Home and Prayer stack and scroll; text is never shrunk.
+
+Removed (no longer used): `components/ui/QiblaSummaryCard.tsx`, `components/home/MiniQiblaCompass.tsx`. New: `app/(tabs)/prayer/monthly.tsx`, `hooks/usePrayerTimesFor.ts`, `fitsCompactRow()` in `constants/layout.ts`.
+
+Verification: `npx tsc --noEmit` clean; eslint 0 errors (7 old warnings); `npm test` 11/11 pass including the prayer-time baseline (calculations untouched). Fit measured by script on the web build (scroll height minus view height). Not verified here: real device large-text setting (the web build does not scale with it) and live sensors. Sheet: `screenshots/09-fit-to-screen-360x740.png`.
+
+Rollback: `git reset --hard backup-30-Nov-2026-b8` (tag is local; this environment cannot push tags) or `git revert` the batch 8 commit.

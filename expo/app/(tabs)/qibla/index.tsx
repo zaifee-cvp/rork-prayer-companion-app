@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useMemo } from 'react';
+import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Animated, Easing, TouchableOpacity, ScrollView, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, G, Text as SvgText, Rect } from 'react-native-svg';
-import { Navigation, MapPin, AlertCircle, RefreshCw, Check, Info, CornerUpLeft, CornerUpRight } from 'lucide-react-native';
+import { AlertCircle, RefreshCw, Check, Info, CornerUpLeft, CornerUpRight, ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useCompassHeading } from '@/hooks/useCompassHeading';
 import { useApp } from '@/providers/AppProvider';
@@ -39,7 +39,18 @@ export default function QiblaScreen() {
   }, [heading, rotateAnim]);
   const rotation = rotateAnim.interpolate({ inputRange: [-36000, 36000], outputRange: ['-36000deg', '36000deg'] });
 
-  const size = Math.min(width - screenPadding * 2 - space.lg * 2, 320);
+  // The dial takes whatever height is left after the rest of the screen, so the
+  // whole tab fits without scrolling; it never goes below 200 (then the page scrolls).
+  const [viewH, setViewH] = useState(0);
+  const [fixedH, setFixedH] = useState(0);
+  const [tipsOpen, setTipsOpen] = useState(false);
+  const maxSize = Math.min(width - screenPadding * 2 - space.lg * 2, 320);
+  const minSize = Math.min(200, maxSize);
+  const size = viewH > 0 && fixedH > 0
+    ? Math.round(Math.max(minSize, Math.min(maxSize, viewH - fixedH)))
+    : maxSize;
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
   const c = size / 2;
   const r = size / 2 - 30;
   const qRad = ((qiblaAngle - 90) * Math.PI) / 180;
@@ -101,13 +112,18 @@ export default function QiblaScreen() {
   return (
     <ScrollView
       style={[styles.root, { backgroundColor: theme.background }]}
-      contentContainerStyle={[styles.container, { paddingTop: insets.top + space.md }]}
+      contentContainerStyle={[styles.container, { paddingTop: insets.top + space.sm }]}
       showsVerticalScrollIndicator={false}
+      onLayout={(e) => setViewH(e.nativeEvent.layout.height)}
+      onContentSizeChange={(_w, h) => {
+        const next = h - sizeRef.current;
+        setFixedH((prev) => (Math.abs(prev - next) > 1 ? next : prev));
+      }}
     >
-      <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">Qibla</Text>
-      <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-        Direction to the Kaaba from {city.name}
-      </Text>
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">Qibla</Text>
+        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>from {city.name}</Text>
+      </View>
 
       {turn ? (
         <View
@@ -147,11 +163,6 @@ export default function QiblaScreen() {
             <Text style={[styles.recalText, { color: theme.text }]}>Restart</Text>
           </TouchableOpacity>
         </View>
-        {heading !== null ? (
-          <Text style={[styles.headingText, { color: theme.textSecondary }]}>
-            Phone heading {Math.round(heading)}° (true north)
-          </Text>
-        ) : null}
       </SectionCard>
 
       {error && (
@@ -169,73 +180,106 @@ export default function QiblaScreen() {
         </TouchableOpacity>
       )}
 
-      <View style={styles.infoGrid}>
-        <SectionCard style={styles.infoCard}>
-          <Navigation size={18} color={theme.accentText} strokeWidth={1.8} />
-          <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>Qibla bearing</Text>
-          <Text style={[styles.infoValue, { color: theme.text }]}>{qiblaAngle.toFixed(1)}°</Text>
-          <Text style={[styles.infoSub, { color: theme.textSecondary }]}>from true north</Text>
-        </SectionCard>
-        <SectionCard style={styles.infoCard}>
-          <MapPin size={18} color={theme.goldText} strokeWidth={1.8} />
-          <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>Distance to Kaaba</Text>
-          <Text style={[styles.infoValue, { color: theme.text }]}>{Math.round(distance).toLocaleString()} km</Text>
-          <Text style={[styles.infoSub, { color: theme.textSecondary }]}>great-circle</Text>
-        </SectionCard>
+      <View style={[styles.stats, { backgroundColor: theme.surface, shadowColor: theme.shadow }]}>
+        <View style={styles.stat} accessible accessibilityLabel={`Qibla bearing ${qiblaAngle.toFixed(1)} degrees from true north`}>
+          <Text style={[styles.statValue, { color: theme.text }]}>{qiblaAngle.toFixed(1)}°</Text>
+          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Qibla, true N</Text>
+        </View>
+        <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+        <View style={styles.stat} accessible accessibilityLabel={heading !== null ? `Phone heading ${Math.round(heading)} degrees` : 'Phone heading not available'}>
+          <Text style={[styles.statValue, { color: theme.text }]}>{heading !== null ? `${Math.round(heading)}°` : '—'}</Text>
+          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Phone heading</Text>
+        </View>
+        <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
+        <View style={styles.stat} accessible accessibilityLabel={`Distance to the Kaaba ${Math.round(distance)} kilometres`}>
+          <Text style={[styles.statValue, { color: theme.text }]}>{Math.round(distance).toLocaleString()} km</Text>
+          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>to the Kaaba</Text>
+        </View>
       </View>
 
-      <SectionCard>
-        <View style={styles.guideHead}>
-          <Info size={18} color={theme.accentText} strokeWidth={1.8} />
-          <Text style={[styles.guideTitle, { color: theme.text }]}>
+      <View style={[styles.tips, { backgroundColor: theme.surface, shadowColor: theme.shadow }]}>
+        <TouchableOpacity
+          onPress={() => setTipsOpen((o) => !o)}
+          style={styles.tipsHead}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: tipsOpen }}
+          accessibilityLabel={needsCalibration ? 'Calibrate your compass. Show steps' : 'Tips for a reliable reading'}
+          testID="qibla-tips"
+        >
+          <Info size={18} color={needsCalibration ? theme.goldText : theme.accentText} strokeWidth={1.8} />
+          <Text style={[styles.guideTitle, { color: needsCalibration ? theme.goldText : theme.text }]}>
             {needsCalibration ? 'Calibrate your compass' : 'For a reliable reading'}
           </Text>
-        </View>
-        {[
-          'Hold the phone flat, screen facing up.',
-          'Move away from metal, magnets, cars and electronics.',
-          needsCalibration ? 'Move the phone in a figure-8 a few times, then tap Restart.' : 'If the needle drifts, move the phone in a figure-8 and tap Restart.',
-        ].map((t) => (
-          <Text key={t} style={[styles.guideItem, { color: theme.textSecondary }]}>{'•'}  {t}</Text>
-        ))}
-      </SectionCard>
+          {tipsOpen ? <ChevronUp size={18} color={theme.textTertiary} strokeWidth={1.8} /> : <ChevronDown size={18} color={theme.textTertiary} strokeWidth={1.8} />}
+        </TouchableOpacity>
+        {tipsOpen && (
+          <View style={styles.tipsBody}>
+            {[
+              'Hold the phone flat, screen facing up.',
+              'Move away from metal, magnets, cars and electronics.',
+              needsCalibration ? 'Move the phone in a figure-8 a few times, then tap Restart.' : 'If the needle drifts, move the phone in a figure-8 and tap Restart.',
+            ].map((t) => (
+              <Text key={t} style={[styles.guideItem, { color: theme.textSecondary }]}>{'•'}  {t}</Text>
+            ))}
+          </View>
+        )}
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  container: { paddingHorizontal: screenPadding, paddingBottom: space.xxl, gap: space.lg },
-  title: { fontFamily: fontFamily.system, fontSize: 28, fontWeight: fw.bold, letterSpacing: -0.4 },
-  subtitle: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, marginTop: -space.md },
+  container: { paddingHorizontal: screenPadding, paddingBottom: space.lg, gap: space.md },
+  header: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, alignItems: 'baseline', columnGap: space.sm },
+  title: { fontFamily: fontFamily.system, fontSize: 24, fontWeight: fw.bold, letterSpacing: -0.4 },
+  subtitle: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, flexShrink: 1 },
   turn: {
     flexDirection: 'row' as const,
     alignItems: 'center',
     gap: space.md,
-    padding: space.lg,
+    paddingVertical: space.md,
+    paddingHorizontal: space.lg,
     borderRadius: R.card,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 1,
     shadowRadius: 14,
     elevation: 2,
   },
-  turnText: { fontFamily: fontFamily.system, fontSize: 20, fontWeight: fw.bold, flexShrink: 1 },
-  compassCard: { alignItems: 'center' },
-  statusRow: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, alignItems: 'center', justifyContent: 'center', gap: space.md, marginTop: space.md },
+  turnText: { fontFamily: fontFamily.system, fontSize: 19, fontWeight: fw.bold, flexShrink: 1 },
+  compassCard: { alignItems: 'center', paddingVertical: space.md },
+  statusRow: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, alignItems: 'center', justifyContent: 'center', gap: space.md, marginTop: space.sm },
   chip: { flexDirection: 'row' as const, alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: R.pill },
   dot: { width: 8, height: 8, borderRadius: 4 },
   chipText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.semibold },
   recal: { flexDirection: 'row' as const, alignItems: 'center', gap: 6, minHeight: touch.min, paddingHorizontal: space.lg, borderRadius: R.pill, borderWidth: 1 },
   recalText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.semibold },
-  headingText: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, marginTop: space.sm },
-  notice: { flexDirection: 'row' as const, alignItems: 'flex-start', gap: space.sm, borderRadius: R.tile, padding: space.lg },
+  notice: { flexDirection: 'row' as const, alignItems: 'flex-start', gap: space.sm, borderRadius: R.tile, padding: space.md },
   noticeText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, flex: 1, lineHeight: 20 },
-  infoGrid: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: space.md },
-  infoCard: { flexGrow: 1, flexBasis: 150, gap: 4 },
-  infoLabel: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.medium, marginTop: 4 },
-  infoValue: { fontFamily: fontFamily.system, fontSize: 22, fontWeight: fw.bold, letterSpacing: -0.4 },
-  infoSub: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular },
-  guideHead: { flexDirection: 'row' as const, alignItems: 'center', gap: space.sm, marginBottom: space.sm },
-  guideTitle: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.semibold, flexShrink: 1 },
+  stats: {
+    flexDirection: 'row' as const,
+    alignItems: 'stretch',
+    borderRadius: R.card,
+    paddingVertical: space.md,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 14,
+    elevation: 2,
+  },
+  stat: { flex: 1, alignItems: 'center', paddingHorizontal: space.xs },
+  statValue: { fontFamily: fontFamily.system, fontSize: 17, fontWeight: fw.bold, letterSpacing: -0.3, textAlign: 'center' as const },
+  statLabel: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular, marginTop: 2, textAlign: 'center' as const },
+  statDivider: { width: StyleSheet.hairlineWidth },
+  tips: {
+    borderRadius: R.card,
+    paddingHorizontal: space.lg,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 14,
+    elevation: 2,
+  },
+  tipsHead: { flexDirection: 'row' as const, alignItems: 'center', gap: space.sm, minHeight: touch.min },
+  tipsBody: { paddingBottom: space.md },
+  guideTitle: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.semibold, flex: 1 },
   guideItem: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, lineHeight: 21 },
 });

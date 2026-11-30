@@ -7,6 +7,7 @@ import {
   Animated,
   Platform,
   ScrollView,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -74,6 +75,9 @@ export default function DhikrScreen() {
   hapticsRef.current = Platform.OS !== 'web' && settings.dhikrHaptics !== false;
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { height: winH } = useWindowDimensions();
+  // Ring sized from the screen height so the counter, current dhikr and progress fit one screen.
+  const ringSize = Math.round(Math.max(150, Math.min(200, winH * 0.26)));
 
   const [mode, setMode] = useState<Mode>('tasbih');
   const [stepIndex, setStepIndex] = useState(0);
@@ -268,7 +272,7 @@ export default function DhikrScreen() {
           <Animated.View style={[styles.stepInfo, { opacity: stepTransition, transform: [{ translateY: stepTransition.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }]}>
             {!sequenceComplete ? (
               <>
-                <Text style={[styles.stepArabic, { color: theme.text }]}>{currentStep.arabic}</Text>
+                <Text style={[styles.stepArabic, currentStep.arabic.length > 40 && styles.stepArabicLong, { color: theme.text }]}>{currentStep.arabic}</Text>
                 <Text style={[styles.stepTranslit, { color: ringColor }]}>{currentStep.transliteration}</Text>
                 <Text style={[styles.stepMeaning, { color: theme.textSecondary }]}>{currentStep.meaning}</Text>
               </>
@@ -311,7 +315,7 @@ export default function DhikrScreen() {
           <Animated.View style={[styles.ringWrapper, { transform: [{ scale: scaleAnim }] }]}>
             <CountdownRing
               progress={mode === 'tasbih' ? progress : progress}
-              size={200}
+              size={ringSize}
               strokeWidth={8}
               color={ringColor}
               bgColor={isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)'}
@@ -338,45 +342,45 @@ export default function DhikrScreen() {
         )}
 
         {mode === 'tasbih' && (
-          <View style={[styles.stepsCard, { backgroundColor: theme.surface }]}>
-            <Text style={[styles.stepsTitle, { color: theme.textTertiary }]}>Sequence Progress</Text>
-            <View style={[styles.overallBar, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' }]}>
+          <View
+            style={[styles.stepsCard, { backgroundColor: theme.surface }]}
+            accessible
+            accessibilityLabel={sequenceComplete ? 'Sequence complete' : `Step ${stepIndex + 1} of ${TASBIH_SEQUENCE.length}, ${currentStep.transliteration}, ${count} of ${currentStep.target}`}
+          >
+            <View style={styles.stepsHead}>
+              <Text style={[styles.stepsTitle, { color: theme.textTertiary }]}>
+                {sequenceComplete ? 'Sequence complete' : `Step ${stepIndex + 1} of ${TASBIH_SEQUENCE.length}`}
+              </Text>
+              <Text style={[styles.stepsTotal, { color: theme.textSecondary }]}>{completedStepsCount}/{totalTasbihCount}</Text>
+            </View>
+            <View style={[styles.overallBar, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)' }]}>
               <View style={[styles.overallFill, { width: `${Math.min(100, overallProgress * 100)}%`, backgroundColor: sequenceComplete ? Colors.gold : Colors.primaryFill }]} />
             </View>
-            {TASBIH_SEQUENCE.map((step, i) => {
-              const isDone = i < stepIndex || sequenceComplete;
-              const isCurrent = i === stepIndex && !sequenceComplete;
-              return (
-                <View key={i} style={[styles.stepRow, i < TASBIH_SEQUENCE.length - 1 && styles.stepRowBorder, { borderBottomColor: theme.border }]}>
-                  <View style={[
-                    styles.stepDot,
-                    isDone && { backgroundColor: Colors.gold },
-                    isCurrent && { backgroundColor: ringColor },
-                    !isDone && !isCurrent && { backgroundColor: theme.surfaceSecondary },
-                  ]}>
-                    {isDone ? (
-                      <Check size={11} color="#fff" strokeWidth={3} />
-                    ) : isCurrent ? (
-                      <ChevronRight size={11} color="#fff" strokeWidth={3} />
-                    ) : (
-                      <Text style={styles.stepDotNum}>{i + 1}</Text>
-                    )}
+            <View style={styles.dots}>
+              {TASBIH_SEQUENCE.map((step, i) => {
+                const isDone = i < stepIndex || sequenceComplete;
+                const isCurrent = i === stepIndex && !sequenceComplete;
+                return (
+                  <View key={i} style={styles.dotCol}>
+                    <View style={[
+                      styles.stepDot,
+                      isDone && { backgroundColor: Colors.gold },
+                      isCurrent && { backgroundColor: ringColor },
+                      !isDone && !isCurrent && { backgroundColor: theme.surfaceSecondary },
+                    ]}>
+                      {isDone ? (
+                        <Check size={11} color="#fff" strokeWidth={3} />
+                      ) : isCurrent ? (
+                        <ChevronRight size={11} color="#fff" strokeWidth={3} />
+                      ) : (
+                        <Text style={[styles.stepDotNum, { color: theme.textSecondary }]}>{i + 1}</Text>
+                      )}
+                    </View>
+                    <Text style={[styles.dotLabel, { color: isCurrent ? theme.text : theme.textTertiary }]}>×{step.target}</Text>
                   </View>
-                  <View style={styles.stepRowText}>
-                    <Text style={[styles.stepRowArabic, { color: isCurrent ? theme.text : isDone ? theme.goldText : theme.textTertiary }]}>{step.arabic}</Text>
-                    <Text style={[styles.stepRowLabel, { color: isCurrent ? theme.textSecondary : theme.textTertiary }]}>
-                      {step.transliteration} × {step.target}
-                    </Text>
-                  </View>
-                  {isDone && (
-                    <Text style={[styles.doneLabel, { color: theme.goldText }]}>Done</Text>
-                  )}
-                  {isCurrent && (
-                    <Text style={[styles.currentCount, { color: ringColor }]}>{count}/{step.target}</Text>
-                  )}
-                </View>
-              );
-            })}
+                );
+              })}
+            </View>
           </View>
         )}
 
@@ -443,34 +447,33 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   streakText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium },
-  modeToggle: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'center', gap: 8, marginBottom: 24 },
-  modeBtn: { paddingHorizontal: 22, paddingVertical: 9, borderRadius: 12 },
+  modeToggle: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'center', gap: 8, marginBottom: 16 },
+  modeBtn: { paddingHorizontal: 22, minHeight: 44, justifyContent: 'center', borderRadius: 12 },
   modeBtnText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium },
-  stepInfo: { alignItems: 'center', marginBottom: 24 },
+  stepInfo: { alignItems: 'center', marginBottom: 16 },
   stepArabic: { fontFamily: fontFamily.system, fontSize: 30, fontWeight: fw.bold, textAlign: 'center' as const, marginBottom: 6 },
+  stepArabicLong: { fontSize: 22, lineHeight: 36 },
   stepTranslit: { fontFamily: fontFamily.system, fontSize: 17, fontWeight: fw.medium, marginBottom: 4 },
   stepMeaning: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, fontStyle: 'italic' as const },
-  presets: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'center', gap: 10, marginBottom: 28 },
+  presets: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'center', gap: 10, marginBottom: 20 },
   presetBtn: { paddingHorizontal: 24, minHeight: 48, justifyContent: 'center', borderRadius: 999 },
   presetText: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium },
-  tapArea: { marginBottom: 16 },
+  tapArea: { marginBottom: 12 },
   ringWrapper: {},
   countText: { fontFamily: fontFamily.system, fontSize: 52, fontWeight: fw.bold, letterSpacing: -1 },
   counterTarget: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.regular, marginTop: -4 },
-  tapHint: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, marginBottom: 24 },
+  tapHint: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, marginBottom: 16 },
   stepsCard: { width: '100%', borderRadius: 20, padding: 16, marginBottom: 16 },
-  stepsTitle: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.medium, letterSpacing: 0.8, textTransform: 'uppercase' as const, marginBottom: 12 },
-  overallBar: { height: 3, borderRadius: 2, width: '100%', marginBottom: 16, overflow: 'hidden' as const },
+  stepsHead: { flexDirection: 'row' as const, justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  stepsTitle: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.semibold, letterSpacing: 0.6, textTransform: 'uppercase' as const },
+  stepsTotal: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.semibold, fontVariant: ['tabular-nums'] },
+  dots: { flexDirection: 'row' as const, justifyContent: 'space-between' },
+  dotCol: { flex: 1, alignItems: 'center', gap: 4 },
+  dotLabel: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium },
+  overallBar: { height: 4, borderRadius: 2, width: '100%', marginBottom: 12, overflow: 'hidden' as const },
   overallFill: { height: '100%', borderRadius: 2 },
-  stepRow: { flexDirection: 'row' as const, alignItems: 'center', paddingVertical: 12, gap: 12 },
-  stepRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth },
   stepDot: { width: 26, height: 26, borderRadius: 13, justifyContent: 'center', alignItems: 'center' },
-  stepDotNum: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.medium, color: '#999' },
-  stepRowText: { flex: 1 },
-  stepRowArabic: { fontFamily: fontFamily.system, fontSize: 17, fontWeight: fw.medium, marginBottom: 2 },
-  stepRowLabel: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular },
-  doneLabel: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium },
-  currentCount: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.bold },
+  stepDotNum: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.semibold },
   targetRow: { flexDirection: 'row' as const, alignItems: 'center', gap: 10, borderRadius: 20, paddingHorizontal: 20, paddingVertical: 14, width: '100%' },
   targetLabel: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium },
   hadithCard: { width: '100%', borderRadius: 20, padding: 20, marginTop: 16, marginBottom: 16 },

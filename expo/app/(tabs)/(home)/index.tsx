@@ -1,12 +1,12 @@
 import React, { useMemo, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { BookOpen, Compass, Radio, ChevronRight, Volume2, Square } from 'lucide-react-native';
 import { useApp } from '@/providers/AppProvider';
 import { useReview } from '@/providers/ReviewProvider';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
-import { isRoomy, radius, screenPadding, space } from '@/constants/layout';
+import { radius, screenPadding, space, touch } from '@/constants/layout';
 import { surahs } from '@/constants/quran-data';
 import PreReviewModal from '@/components/PreReviewModal';
 import RamadanBanner from '@/components/RamadanBanner';
@@ -17,24 +17,22 @@ import SectionCard from '@/components/ui/SectionCard';
 import DateHeader from '@/components/ui/DateHeader';
 import PrayerRow from '@/components/ui/PrayerRow';
 import QuickActions from '@/components/ui/QuickActions';
-import QiblaSummaryCard from '@/components/ui/QiblaSummaryCard';
 import PremiumCard from '@/components/ui/PremiumCard';
 import { TasbihIcon } from '@/components/home/HomeArt';
 import { formatTime, PRAYER_DISPLAY_NAMES, PrayerName } from '@/utils/prayer-times';
 import { useUpcomingPrayer } from '@/hooks/useUpcomingPrayer';
+import { calculateQiblaDirection } from '@/utils/qibla';
 
 const PRAYER_LIST: PrayerName[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
 export default function HomeScreen() {
   const {
-    theme, settings, prayerTimes, nextPrayer, hijriDate, now, isLoading,
+    theme, settings, prayerTimes, nextPrayer, hijriDate, now, isLoading, city,
     azanPlaying, stopAzan: handleStopAzan,
   } = useApp();
   const { checkAndTriggerReview } = useReview();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { width, fontScale } = useWindowDimensions();
-  const roomy = isRoomy(width, fontScale);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const reviewCheckedRef = useRef(false);
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
@@ -61,21 +59,38 @@ export default function HomeScreen() {
   }, [isLoading, settings.onboardingComplete, settings.isPremium, checkAndTriggerReview]);
 
   const upcoming = useUpcomingPrayer();
+  const qiblaAngle = useMemo(() => calculateQiblaDirection(city.lat, city.lng), [city.lat, city.lng]);
 
   const openQuran = () => router.push((lastReadSurah ? `/quran/${lastReadSurah.number}` : '/quran') as any);
   const accent = theme.accentText;
 
   const quickActions = [
-    { key: 'quran', label: 'Quran', icon: <BookOpen size={30} color={accent} strokeWidth={1.7} />, onPress: openQuran },
-    { key: 'qibla', label: 'Qibla', icon: <Compass size={30} color={accent} strokeWidth={1.7} />, onPress: () => router.push('/qibla' as any) },
-    { key: 'dhikr', label: 'Dhikr', icon: <TasbihIcon size={30} color={accent} strokeWidth={1.7} />, onPress: () => router.push('/dhikr' as any) },
-    { key: 'radio', label: 'Live Quran Radio', icon: <Radio size={30} color={accent} strokeWidth={1.7} />, onPress: () => router.push('/radio' as any) },
+    {
+      key: 'quran',
+      label: 'Quran',
+      // Continue Reading lives in the Quran tile: it opens the last surah read.
+      sublabel: lastReadSurah?.name,
+      a11yLabel: lastReadSurah ? `Quran. Continue reading ${lastReadSurah.name}` : 'Quran',
+      icon: <BookOpen size={26} color={accent} strokeWidth={1.7} />,
+      onPress: openQuran,
+    },
+    {
+      key: 'qibla',
+      label: 'Qibla',
+      // Qibla summary: the real bearing for the selected city (live compass is on the Qibla tab).
+      sublabel: `${qiblaAngle.toFixed(0)}°`,
+      a11yLabel: `Qibla, ${qiblaAngle.toFixed(0)} degrees from true north. Open compass`,
+      icon: <Compass size={26} color={accent} strokeWidth={1.7} />,
+      onPress: () => router.push('/qibla' as any),
+    },
+    { key: 'dhikr', label: 'Dhikr', icon: <TasbihIcon size={26} color={accent} strokeWidth={1.7} />, onPress: () => router.push('/dhikr' as any) },
+    { key: 'radio', label: 'Live Quran Radio', icon: <Radio size={26} color={accent} strokeWidth={1.7} />, onPress: () => router.push('/radio' as any) },
   ];
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <Animated.ScrollView
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { paddingBottom: space.md }]}
         showsVerticalScrollIndicator={false}
         style={{ opacity: fadeAnim }}
       >
@@ -108,6 +123,7 @@ export default function HomeScreen() {
           )}
 
           <PrayerHero
+            compact
             label={upcoming?.isTomorrow ? 'Next Prayer · Tomorrow' : 'Next Prayer'}
             title={upcoming ? PRAYER_DISPLAY_NAMES[upcoming.name] : '—'}
             timeLabel={upcoming ? formatTime(upcoming.time, settings.use24hFormat) : null}
@@ -115,52 +131,41 @@ export default function HomeScreen() {
             progress={upcoming?.progress ?? 0}
           />
 
-          <SectionCard title="Today's Prayer Times" accessory={<DateHeader date={now} hijri={hijriDate} />}>
-            {PRAYER_LIST.map((name) => {
-              const isNext = nextPrayer?.name === name;
-              return (
-                <PrayerRow
-                  key={name}
-                  name={name}
-                  time={formatTime(prayerTimes[name], settings.use24hFormat)}
-                  isNext={isNext}
-                  isPast={prayerTimes[name] < now && !isNext}
-                  onPress={() => router.push('/prayer' as any)}
-                />
-              );
-            })}
+          <SectionCard style={styles.timesCard}>
+            <TouchableOpacity
+              onPress={() => router.push('/prayer' as any)}
+              activeOpacity={0.7}
+              style={styles.timesHead}
+              accessibilityRole="button"
+              accessibilityLabel={`Today's prayer times, ${now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}. Open the Prayer tab for alerts and other days`}
+              testID="home-times"
+            >
+              <View style={styles.flex}>
+                <DateHeader date={now} hijri={hijriDate} />
+              </View>
+              <ChevronRight size={18} color={theme.textTertiary} strokeWidth={1.8} />
+            </TouchableOpacity>
+            <View style={styles.timesRows}>
+              {PRAYER_LIST.map((name) => {
+                const isNext = nextPrayer?.name === name;
+                return (
+                  <View key={name} style={styles.timesRow}>
+                    <PrayerRow
+                      dense
+                      name={name}
+                      time={formatTime(prayerTimes[name], settings.use24hFormat)}
+                      isNext={isNext}
+                      isPast={prayerTimes[name] < now && !isNext}
+                    />
+                  </View>
+                );
+              })}
+            </View>
           </SectionCard>
 
-          <QuickActions actions={quickActions} />
+          <QuickActions compact actions={quickActions} />
 
-          <View style={[styles.lower, roomy && settings.isPremium === false ? styles.lowerRow : null]}>
-            <QiblaSummaryCard onPress={() => router.push('/qibla' as any)} style={roomy && !settings.isPremium ? styles.flex : undefined} />
-            {!settings.isPremium && (
-              <PremiumCard onPress={() => router.push('/paywall' as any)} style={roomy ? styles.flex : undefined} />
-            )}
-          </View>
-
-          {lastReadSurah && (
-            <TouchableOpacity
-              style={[styles.continue, { backgroundColor: theme.surface, shadowColor: theme.shadow }]}
-              onPress={openQuran}
-              activeOpacity={0.75}
-              accessibilityRole="button"
-              accessibilityLabel={`Continue reading ${lastReadSurah.name}`}
-              testID="continue-reading"
-            >
-              <View style={[styles.continueIcon, { backgroundColor: theme.active }]}>
-                <BookOpen size={18} color={accent} strokeWidth={1.8} />
-              </View>
-              <View style={styles.flex}>
-                <Text style={[styles.bannerTitle, { color: theme.text }]}>Continue Reading</Text>
-                <Text style={[styles.bannerSub, { color: theme.textSecondary }]}>
-                  {lastReadSurah.name} · {lastReadSurah.nameArabic}
-                </Text>
-              </View>
-              <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.6} />
-            </TouchableOpacity>
-          )}
+          {!settings.isPremium && <PremiumCard onPress={() => router.push('/paywall' as any)} />}
         </View>
       </Animated.ScrollView>
 
@@ -172,24 +177,16 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { paddingBottom: space.xxl },
-  body: { paddingHorizontal: screenPadding, gap: space.lg },
+  // flexGrow lets the timetable take any spare height on tall phones; on short
+  // phones or with large text the content is taller than the screen and scrolls.
+  scroll: { flexGrow: 1 },
+  body: { flex: 1, paddingHorizontal: screenPadding, gap: 10 },
+  timesCard: { flexGrow: 1, paddingTop: space.xs, paddingBottom: space.sm },
+  timesHead: { flexDirection: 'row' as const, alignItems: 'center', gap: space.sm, minHeight: touch.min, marginBottom: space.xs },
+  timesRows: { flexGrow: 1, justifyContent: 'space-evenly' },
+  timesRow: { flexGrow: 1, maxHeight: 58, justifyContent: 'center' },
   flex: { flex: 1 },
   azanBanner: { flexDirection: 'row' as const, alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.card },
   bannerTitle: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.semibold },
   bannerSub: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, marginTop: 2 },
-  lower: { gap: space.lg },
-  lowerRow: { flexDirection: 'row' as const, alignItems: 'stretch' },
-  continue: {
-    flexDirection: 'row' as const,
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.lg,
-    borderRadius: radius.card,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 14,
-    elevation: 2,
-  },
-  continueIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });

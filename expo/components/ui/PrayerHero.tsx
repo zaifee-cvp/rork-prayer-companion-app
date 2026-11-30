@@ -18,6 +18,8 @@ interface PrayerHeroProps {
   countdown: { hours: number; minutes: number; seconds: number } | null;
   progress: number;
   compact?: boolean;
+  /** One-line strip for the Prayer tab: small ring, name, time and countdown. */
+  strip?: boolean;
 }
 
 function countdownText(c: { hours: number; minutes: number; seconds: number }) {
@@ -25,14 +27,39 @@ function countdownText(c: { hours: number; minutes: number; seconds: number }) {
 }
 
 /** Next-prayer card: deep sage gradient, name, live countdown and a gold progress ring with the time. */
-export default function PrayerHero({ label, title, timeLabel, countdown, progress, compact }: PrayerHeroProps) {
+export default function PrayerHero({ label, title, timeLabel, countdown, progress, compact, strip }: PrayerHeroProps) {
   const { theme } = useApp();
   const { fontScale } = useWindowDimensions();
   // The ring grows with the system font size so the time inside never clips.
-  const ring = Math.round((compact ? 92 : 112) * Math.min(Math.max(fontScale, 1), 1.4));
+  const ring = Math.round((compact ? 84 : 112) * Math.min(Math.max(fontScale, 1), 1.4));
   const a11y = countdown
     ? `${label} ${title} at ${timeLabel}, ${countdown.hours} hours ${countdown.minutes} minutes remaining`
     : `${label}: ${title}`;
+
+  if (strip) {
+    return (
+      <LinearGradient
+        colors={[theme.heroFrom, theme.heroTo]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.strip}
+        accessible
+        accessibilityLabel={a11y}
+      >
+        <CountdownRing progress={progress} size={40} strokeWidth={4} color={Colors.goldLight} bgColor="rgba(255,255,255,0.18)">
+          <Clock size={16} color="#FFFFFF" strokeWidth={2} />
+        </CountdownRing>
+        <View style={styles.stripText}>
+          <Text style={styles.stripLabel}>{label}</Text>
+          <Text style={styles.stripTitle}>
+            {title}
+            {timeLabel ? <Text style={styles.stripTime}>{`  ${timeLabel}`}</Text> : null}
+          </Text>
+        </View>
+        {countdown ? <Text style={styles.stripCountdown}>{countdownText(countdown)}</Text> : null}
+      </LinearGradient>
+    );
+  }
 
   return (
     <LinearGradient
@@ -80,7 +107,7 @@ const styles = StyleSheet.create({
     gap: space.lg,
     overflow: 'hidden',
   },
-  compact: { padding: space.lg },
+  compact: { paddingVertical: space.md + 2, paddingHorizontal: space.lg },
   decor: { position: 'absolute' as const, right: 96, bottom: -8 },
   text: { flexGrow: 1, flexShrink: 1, flexBasis: 150 },
   label: { fontFamily: fontFamily.system, color: 'rgba(255,255,255,0.92)', fontSize: 15, fontWeight: fw.medium },
@@ -90,5 +117,20 @@ const styles = StyleSheet.create({
   countdown: { fontFamily: fontFamily.system, color: 'rgba(255,255,255,0.92)', fontSize: 14, fontWeight: fw.regular, flexShrink: 1 },
   countdownStrong: { fontSize: 18, fontWeight: fw.bold, color: '#FFFFFF', fontVariant: ['tabular-nums'] },
   ringInner: { backgroundColor: 'rgba(0,0,0,0.18)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  strip: {
+    borderRadius: radius.card,
+    paddingVertical: space.md,
+    paddingHorizontal: space.lg,
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    alignItems: 'center',
+    columnGap: space.md,
+    rowGap: space.xs,
+  },
+  stripText: { flexGrow: 1, flexShrink: 1, flexBasis: 120 },
+  stripLabel: { fontFamily: fontFamily.system, color: 'rgba(255,255,255,0.92)', fontSize: 13, fontWeight: fw.medium },
+  stripTitle: { fontFamily: fontFamily.system, color: '#FFFFFF', fontSize: 20, fontWeight: fw.bold, letterSpacing: -0.3 },
+  stripTime: { fontSize: 16, fontWeight: fw.semibold, color: 'rgba(255,255,255,0.95)' },
+  stripCountdown: { fontFamily: fontFamily.system, color: '#FFFFFF', fontSize: 17, fontWeight: fw.bold, fontVariant: ['tabular-nums'] },
   ringTime: { fontFamily: fontFamily.system, color: '#FFFFFF', fontSize: 16, fontWeight: fw.bold, textAlign: 'center' as const },
 });

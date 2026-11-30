@@ -112,3 +112,10 @@ test('Premium card/paywall list matches the real gates', () => {
   assert.deepEqual(PREMIUM_FEATURES.map((f) => f.key), ['quran', 'alerts', 'monthly', 'streak']);
   for (const f of PREMIUM_FEATURES) assert.ok(!/offline|ad-free|no ads/i.test(f.short + f.long), f.key);
 });
+
+test('fitsCompactRow: 4-up shortcuts on normal phones, stacked on narrow or large text', async () => {
+  const { fitsCompactRow } = await import('../constants/layout');
+  assert.equal(fitsCompactRow(360, 1), true);
+  assert.equal(fitsCompactRow(339, 1), false);
+  assert.equal(fitsCompactRow(390, 1.3), false);
+});
