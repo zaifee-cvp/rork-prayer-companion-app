@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight, Bell, BellOff, SlidersHorizontal, CalendarDays, Crown } from 'lucide-react-native';
 import { useApp } from '@/providers/AppProvider';
+import { formatCityLabel } from '@/utils/location';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import { radius, screenPadding, space, touch } from '@/constants/layout';
 import PrayerHero from '@/components/ui/PrayerHero';
@@ -60,7 +61,7 @@ export default function PrayerScreen() {
     >
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">Prayer Times</Text>
-        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>{city.name === city.country ? city.name : `${city.name}, ${city.country}`}</Text>
+        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>{formatCityLabel(city)}</Text>
       </View>
 
       {upcoming && (

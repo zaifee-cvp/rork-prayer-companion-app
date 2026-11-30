@@ -7,11 +7,11 @@ Evidence lives in this repo (unit tests, scripts) and in the session's browser r
 |---|---|
 | `npx tsc --noEmit` | Pass, 0 errors |
 | `npx eslint .` | 0 errors, 47 warnings (unused imports/vars, mostly pre-existing) |
-| `npm test` (Node test runner via tsx) | 15/15 pass |
+| `npm test` (Node test runner via tsx) | 18/18 pass |
 | `npx tsx scripts/accuracy-crosscheck.ts` | 14 cities x 3 dates: max 3 min vs adhan-js; Qibla identical |
 | `npm audit --omit=dev` | 22 advisories (5 high, 17 moderate), see SECURITY_AUDIT.md |
 | `npx expo export -p web` | Pass |
-| Browser e2e (Playwright, Chromium, 390x844 and 1440x900) | 44/44 pass |
+| Browser e2e (Playwright, Chromium, 390x844 and 1440x900) | 48/48 pass |
 | Visual probe (12 screens x 6 widths + dark/Premium) | No overflow, no JS errors, no failed requests; known web-only items listed below |
 
 ## Unit tests (15)
@@ -29,12 +29,12 @@ Prayer-time baseline (4 cities x 4 dates, unchanged calculations), Qibla, DST of
 | Azan playback | Not tested | needs device |
 | Quran reading | Pass (web, surah 1 renders from API) | screenshots |
 | Quran translations | Partially (picker and default translation render) | web |
-| Quran radio playback | Not tested | needs device (web blocks streams) |
+| Quran radio | Station picker, change, remembered choice: pass (e2e). Stream health: 13 qurango.net stations return audio/mpeg (curl). Playback on device not tested |  |
 | Dhikr counter | Pass | e2e count/reset/free mode |
 | Dhikr streak tracking | Not tested end to end | needs Premium on device over 2+ days |
 | Monthly timetable | Pass (locked for free; renders for Premium) | e2e + screenshots |
 | Light and dark mode | Pass | screenshots |
-| Location settings | Pass (city list) | e2e |
+| Location settings | Pass: city list, manual coordinates (Medan), invalid input rejected, back to city. Use my location **not tested** (needs device + new build) | e2e |
 | Calculation settings | Pass (24h; methods list renders) | e2e |
 | Offline | Not tested on device; code path: prayer/Qibla/Hijri/dhikr have no network calls; Quran uses 7-day cache | code review |
 | App sharing | Row present; OS share sheet not tested | e2e |

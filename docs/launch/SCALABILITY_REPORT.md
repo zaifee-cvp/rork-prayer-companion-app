@@ -27,6 +27,6 @@ Free users cost nothing in infrastructure, which is what makes US$0.99 workable.
    - A. Small proxy (Cloudflare Worker or Vercel function) holding Quran Foundation credentials; app keeps 7-day cache. Est. 30–80 million requests/month at 1M payers plus free users: about US$5–40/month on Workers paid pricing (estimate, not quoted).
    - B. Bundle the Tanzil Uthmani Arabic text in the app (licence allows verbatim redistribution with attribution) and license 2–4 translations directly. Zero runtime cost and fully offline; fewer translations.
 2. **Radio streams** are third-party and unauthorised for redistribution as far as we can verify (see licensing). A station going down affects only radio; the app already falls back through 5 URLs.
-3. **Location:** a 40-city list does not scale worldwide; users far from a listed city get times off by minutes to an hour. GPS/custom coordinates are needed before a worldwide launch.
+3. **Location:** solved in code (Use my location and manual coordinates, calculated on device); needs the next native build.
 4. **Notifications at scale** are on-device, so no push cost; reliability depends on OEM battery rules (documented in Settings).
 5. **Support volume** grows with users; see cost projection.

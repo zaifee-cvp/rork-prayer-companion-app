@@ -161,3 +161,43 @@ test('Hijri: Umm al-Qura used when available, matches the reference for 2026-202
   assert.equal(formatHijriDate(gregorianToHijri(d, 1)), '21 Jumada al-Thani 1448 AH');
   assert.equal(formatHijriDate(gregorianToHijri(d, -1)), '19 Jumada al-Thani 1448 AH');
 });
+
+test('Custom location: validation, nearest-city declination, label', async () => {
+  const loc = await import('../utils/location');
+  assert.equal(loc.isValidCoordinate(3.595, 98.672), true);
+  assert.equal(loc.isValidCoordinate(91, 0), false);
+  assert.equal(loc.isValidCoordinate(0, 181), false);
+  assert.equal(loc.isValidCoordinate(NaN, 0), false);
+  const medan = loc.cityFromCustom({ name: 'Medan', lat: 3.595, lng: 98.672 });
+  assert.equal(medan.lat, 3.595);
+  assert.equal(loc.nearestCity(3.595, 98.672).name, 'Kuala Lumpur');
+  assert.equal(loc.formatCityLabel(medan), 'Medan');
+  assert.equal(loc.formatCityLabel({ name: 'London', country: 'United Kingdom' }), 'London, United Kingdom');
+  assert.equal(loc.formatCoordinate(-6.2, -74), '6.200°S 74.000°W');
+});
+
+test('Radio: mirrors, https only, directory parsing', async () => {
+  const r = await import('../constants/radio-stations');
+  assert.deepEqual(r.streamCandidates('https://qurango.net/radio/tarateel'), ['https://qurango.net/radio/tarateel', 'https://backup.qurango.net/radio/tarateel']);
+  assert.deepEqual(r.streamCandidates('https://backup.qurango.net/radio/x'), ['https://backup.qurango.net/radio/x', 'https://qurango.net/radio/x']);
+  const parsed = r.parseDirectory({ radios: [
+    { id: 1, name: '---Amazing short Recitations---', url: 'https://backup.qurango.net/radio/tarateel' },
+    { id: 2, name: 'Bad', url: 'http://insecure.example/radio' },
+    { id: 'x', name: 'Bad id', url: 'https://qurango.net/radio/y' },
+  ] });
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].url, 'https://qurango.net/radio/tarateel');
+  assert.equal(parsed[0].name, 'Amazing short Recitations');
+  assert.deepEqual(r.parseDirectory({ nope: true }), []);
+  assert.ok(r.FEATURED_STATIONS.every((s) => s.url.startsWith('https://qurango.net/radio/')));
+});
+
+test('Umm al-Qura: Isha 90 min after Maghrib, 120 min in Ramadan', () => {
+  // 1 Mar 2026 is in Ramadan 1447 (Umm al-Qura); 1 May 2026 is not.
+  const mins = (a: Date, b: Date) => Math.round((b.getTime() - a.getTime()) / 60000);
+  const ram = calculatePrayerTimes(new Date(2026, 2, 1, 12), 21.4225, 39.8262, 3, 'Makkah', 'shafi', {}, 'middle');
+  const norm = calculatePrayerTimes(new Date(2026, 4, 1, 12), 21.4225, 39.8262, 3, 'Makkah', 'shafi', {}, 'middle');
+  assert.equal(gregorianToHijri(new Date(2026, 2, 1, 12)).month, 9);
+  assert.equal(mins(ram.maghrib, ram.isha), 120);
+  assert.equal(mins(norm.maghrib, norm.isha), 90);
+});

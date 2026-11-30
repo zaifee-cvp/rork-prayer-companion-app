@@ -58,7 +58,7 @@ Result: every time is within **3 minutes** of the independent library; over 97% 
 | Singapore | MUIS | Fajr 20°, Isha 18° | MUIS, Singapore | MUIS tables may add precautionary minutes; check against muis.gov.sg |
 | Kuala Lumpur | JAKIM (e-Solat zones) | Fajr 20°, Isha 18° | JAKIM, Malaysia | JAKIM publishes per zone with ihtiyat; expect 1–2 min differences |
 | Jakarta | Kemenag RI | Fajr 20°, Isha 18° | **Kemenag, Indonesia** (added this batch, same angles) | Kemenag adds ihtiyat (usually 2 min); use the adjustment setting |
-| Makkah, Madinah | Umm al-Qura | Fajr 18.5°, Isha 90 min after Maghrib | Umm al-Qura, Makkah | Isha is 120 min in Ramadan officially; **app always uses 90** (gap; use +30 adjustment in Ramadan) |
+| Makkah, Madinah | Umm al-Qura | Fajr 18.5°, Isha 90 min after Maghrib (120 in Ramadan) | Umm al-Qura, Makkah | **Fixed:** app now uses 120 min during Ramadan (Umm al-Qura month 9), unit-tested |
 | Dubai | GAIAE (UAE) | Fajr/Isha about 18.2° | **UAE (GAIAE)** (added this batch) | |
 | Istanbul | Diyanet | Diyanet tables use temkin offsets | Diyanet, Turkey (18°/17°) | Can differ by several minutes from Diyanet's own tables |
 | London | Varies by mosque | MWL, 1/7 night, Moonsighting Committee | MWL + high-latitude rule of choice | In June Fajr/Isha fall back to middle of night (01:02); many UK mosques use 1/7 or fixed times |
@@ -66,7 +66,7 @@ Result: every time is within **3 minutes** of the independent library; over 97% 
 | Sydney | Varies | MWL common | MWL | |
 | Karachi | UISK | 18°/18°, Hanafi Asr | Karachi + Hanafi | User must choose Hanafi |
 | Dhaka | Islamic Foundation BD | 18°/18°, Hanafi Asr | Karachi + Hanafi | |
-| Oslo | Islamic Council Norway | Own tables for high latitude | MWL + 1/7 or angle rule | **Oslo is not in the city list**; tested by coordinates only |
+| Oslo | Islamic Council Norway | Own tables for high latitude | MWL + 1/7 or angle rule | Not in the city list; now selectable via Use my location or coordinates |
 
 ## 3. Qibla bearing
 Qibla (app) vs adhan-js:
@@ -94,7 +94,7 @@ After: the app uses the platform's Umm al-Qura calendar (self-checked against a 
 ## 5. Quran text, numbering, translations
 - Arabic text (`text_uthmani`), verse numbers and surah order come from the Quran.com API unchanged; the app does not generate or edit Quranic text. Surah metadata (114 entries) is bundled in `constants/quran-data.ts`.
 - The app now rejects API responses that lack verse numbers or Arabic text instead of showing them.
-- Translation footnote markers appear as plain digits inside the text (e.g. "Allah,1"): cosmetic, not a text change. Fix later by rendering or stripping footnote tags.
+- Translation footnote markers used to appear as stray digits ("Allah,1"); **fixed**: footnote tags are removed with their numbers. Translation words are unchanged.
 - 49 translations are offered; their licensing is not confirmed (see API_AND_CONTENT_LICENSING.md).
 
 ## 6. Azan audio and dhikr content

@@ -1,3 +1,4 @@
+import { gregorianToHijri } from './hijri';
 export interface CalculationMethod {
   name: string;
   params: { fajr: number; isha: number; ishaMinutes?: number; maghrib?: number };
@@ -101,7 +102,9 @@ export function calculatePrayerTimes(
   let isha: number;
 
   if (method.params.ishaMinutes) {
-    isha = maghrib + method.params.ishaMinutes / 60 + (adjustments['isha'] || 0) / 60;
+    // Umm al-Qura: Isha is 90 minutes after Maghrib, 120 minutes during Ramadan.
+    const ishaMinutes = methodKey === 'Makkah' && gregorianToHijri(date).month === 9 ? 120 : method.params.ishaMinutes;
+    isha = maghrib + ishaMinutes / 60 + (adjustments['isha'] || 0) / 60;
   } else {
     isha = transit + hourAngle(lat, declination, method.params.isha) + (adjustments['isha'] || 0) / 60;
   }

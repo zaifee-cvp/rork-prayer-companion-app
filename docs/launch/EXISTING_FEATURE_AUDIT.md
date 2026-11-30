@@ -5,7 +5,7 @@ Stack: Expo SDK 54, React Native 0.81, expo-router (tabs Home, Prayer, Qibla, Qu
 | Feature | Where | Data source | Works offline | Before | After this batch |
 |---|---|---|---|---|---|
 | Prayer times (6 rows incl. sunrise) | `utils/prayer-times.ts` | On-device astronomy, 10 methods, Hanafi/Shafi Asr, 3 high-latitude rules, per-prayer minute adjustments | Yes | Free | Free |
-| Location | `constants/cities.ts`, CityPickerModal | Fixed list of 40 cities. **No GPS, no custom coordinates** | Yes | Free | Free (gap, see readiness) |
+| Location | `constants/cities.ts`, CityPickerModal, `utils/location.ts` | 40-city list, plus Use my location (expo-location, when in use) and manual coordinates | Yes | Free | Free |
 | Time zone | Settings | Device time zone or a manual list; DST per date | Yes | Free | Free |
 | Prayer notifications + azan sound | `utils/notifications.ts` | Local notifications, 6-day rolling window (iOS 64 limit), Android exact-alarm prompt | Yes | Free: 1 prayer; Premium: 5 | **Free: all 5** |
 | In-app azan playback | `utils/azan-player.ts` | Bundled MP3 (2 adhans, CC0 and CC BY-SA) | Yes | Free | Free |
@@ -13,8 +13,8 @@ Stack: Expo SDK 54, React Native 0.81, expo-router (tabs Home, Prayer, Qibla, Qu
 | Hijri date | `utils/hijri.ts` | Arithmetic (tabular) calendar on device | Yes | Free | Free |
 | Quran list, search, 49 translations | Quran tab | Surah metadata bundled; verses from `api.quran.com/api/v4` | Cached surahs only (7 days) | 4 surahs free (1, 112, 113, 114) | Same |
 | Quran all 114 surahs | Quran tab | same | same | Premium | Premium |
-| Reciter playback | Settings row | everyayah.com | No | Disabled ("Audio temporarily unavailable") | Unchanged (decision pending) |
-| Live Quran radio | `app/radio.tsx` | 5 stream URLs with fallback (qurango, radiojar, mp3quran) | No | Free | Free |
+| Reciter playback | — | everyayah.com (code kept) | No | Disabled row "Audio temporarily unavailable" | Row removed (it did nothing) |
+| Live Quran radio | `app/radio.tsx`, `constants/radio-stations.ts` | Was 5 URLs, 3 dead. Now 11 featured mp3quran stations + full directory, mirror fallback | No | Free | Free |
 | Dhikr / tasbih counter | `app/dhikr.tsx` | AsyncStorage history; haptics toggle | Yes | Free | Free |
 | Dhikr streak | Dhikr screen | Derived from local history | Yes | Premium | Premium ("Dhikr progress tracking") |
 | Monthly timetable | `/prayer/monthly` | On-device | Yes | Premium | Premium |

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useApp } from '@/providers/AppProvider';
+import { formatCityLabel } from '@/utils/location';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import { screenPadding, space, touch } from '@/constants/layout';
 import PremiumGate from '@/components/PremiumGate';
@@ -50,7 +51,7 @@ export default function MonthlyTimetableScreen() {
         </TouchableOpacity>
         <View style={styles.headText}>
           <Text style={[styles.title, { color: theme.text }]} accessibilityRole="header">Monthly Timetable</Text>
-          <Text style={[styles.sub, { color: theme.textSecondary }]}>{city.name === city.country ? city.name : `${city.name}, ${city.country}`}</Text>
+          <Text style={[styles.sub, { color: theme.textSecondary }]}>{formatCityLabel(city)}</Text>
         </View>
       </View>
 

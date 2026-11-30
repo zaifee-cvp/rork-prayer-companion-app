@@ -40,6 +40,11 @@ interface CachedSurahData {
   timestamp: number;
 }
 
+/** Quran content API. Defaults to the public Quran.com endpoint; set
+ * EXPO_PUBLIC_QURAN_API_BASE to the Quran Foundation proxy (quran-proxy/) to use
+ * authenticated access without putting credentials in the app. */
+const QURAN_API_BASE = (process.env.EXPO_PUBLIC_QURAN_API_BASE || 'https://api.quran.com/api/v4').replace(/\/$/, '');
+
 const CACHE_PREFIX = '@quran_cache_';
 const CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
 
@@ -109,7 +114,9 @@ const AyahCard = React.memo(({
   arabicFontSize, translitFontSize, isDark, theme,
 }: AyahCardProps) => {
   const translationText = verse.translations?.[0]?.text;
-  const stripHtml = (text: string) => text.replace(/<[^>]*>/g, '');
+  // Footnote markers (<sup foot_note=..>1</sup>) are removed with their number so
+  // they don't appear as stray digits in the translation; other tags are stripped.
+  const stripHtml = (text: string) => text.replace(/<sup\b[^>]*>.*?<\/sup>/gi, '').replace(/<[^>]*>/g, '').replace(/\s{2,}/g, ' ').trim();
   const cardBg = index % 2 === 0 ? theme.surface : 'transparent';
 
   return (
@@ -176,7 +183,7 @@ export default function SurahScreen() {
       const translationId = settings.quranTranslationId;
       const cached = await getCachedSurah(surahNum, translationId);
       if (cached) { console.log(`[Quran] Using cached data for surah ${surahNum}`); return cached; }
-      const url = `https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?translations=${translationId}&fields=text_uthmani&per_page=300&language=${currentTranslation.languageCode}&words=true&word_fields=transliteration`;
+      const url = `${QURAN_API_BASE}/verses/by_chapter/${surahNum}?translations=${translationId}&fields=text_uthmani&per_page=300&language=${currentTranslation.languageCode}&words=true&word_fields=transliteration`;
       console.log(`[Quran] Fetching surah ${surahNum} with translation ${translationId}`);
       const res = await fetch(url);
       if (!res.ok) throw new Error('Failed to fetch verses');

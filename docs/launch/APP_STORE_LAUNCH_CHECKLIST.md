@@ -41,7 +41,7 @@
 - [ ] Subscription group + `quran_premium_yearly`, US$0.99, review screenshot of the paywall, localized name/description.
 - [ ] Small Business Program enrolment (15%).
 - [ ] RevenueCat: App Store Connect API key / In-App Purchase key (P8) uploaded; fix iOS bundle ID in RevenueCat.
-- [ ] App Privacy ("nutrition label"): **Data Not Collected** by the developer. Note: RevenueCat processes purchase history and an anonymous ID for app functionality; Apple's guidance treats data collected by third-party SDKs as collected by you, so declare **Purchases (Purchase History) – App Functionality – not linked to identity – not used for tracking** to be safe.
+- [ ] App Privacy ("nutrition label"): **Data Not Collected** by the developer (location is used on device only and never sent to you; place names come from Apple's geocoder). Note: RevenueCat processes purchase history and an anonymous ID for app functionality; Apple's guidance treats data collected by third-party SDKs as collected by you, so declare **Purchases (Purchase History) – App Functionality – not linked to identity – not used for tracking** to be safe.
 - [ ] Age rating questionnaire (4+).
 - [ ] Privacy Policy URL, Support URL, Terms (EULA) link in description or custom EULA.
 - [ ] Export compliance: uses only standard HTTPS (exempt).
@@ -51,7 +51,7 @@
 - [ ] Package `net.cvidsproductions.prayercompanion`; upload AAB from EAS `production` profile.
 - [ ] Subscription `quran_premium_yearly`, yearly base plan US$0.99 (check minimum is accepted).
 - [ ] Service account JSON for RevenueCat; real-time developer notifications topic.
-- [ ] Data safety: no data collected or shared by the developer; disclose **Purchase history** collected for App functionality by the payment/subscription SDK, encrypted in transit, not shared for advertising. No location, no personal info.
+- [ ] Data safety: no data collected or shared by the developer; disclose **Purchase history** collected for App functionality by the payment/subscription SDK, encrypted in transit, not shared for advertising. Location is accessed only on the device when the user taps Use my location and is not transmitted to you, so it is not "collected" under Google's definition; answer the location-permission declaration accordingly.
 - [ ] Exact alarm declaration (SCHEDULE_EXACT_ALARM, alarm-clock-like prayer alerts) in the App content form.
 - [ ] Content rating questionnaire; target audience (not designed for children specifically, suitable for all).
 - [ ] Closed testing with 12+ testers for 14 days (required for new personal developer accounts).
@@ -67,6 +67,6 @@
 - [ ] Verify support@cvidspro.com receives mail (MX).
 
 ## Before submitting
-- [ ] Location: add GPS/custom coordinates or state "choose from 40 cities" clearly (listing currently says "for your city").
+- [ ] New EAS build with `expo-location` (development and production profiles) and check the permission prompt text.
 - [ ] Decide Quran API path (proxy or bundled text) and radio permissions.
 - [ ] Native test pass (TEST_RESULTS.md, "Not tested" rows).

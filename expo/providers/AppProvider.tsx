@@ -14,6 +14,7 @@ import {
   PrayerName,
 } from '@/utils/prayer-times';
 import { gregorianToHijri, HijriDate } from '@/utils/hijri';
+import { CustomLocation, cityFromCustom } from '@/utils/location';
 import {
   scheduleUpcomingPrayerNotifications,
   cancelAllPrayerNotifications,
@@ -37,6 +38,8 @@ export interface AppSettings {
   useDeviceTimezone: boolean;
   manualTimezone: string;
   selectedCityIndex: number;
+  /** Set when the user picks "Use my location" or types coordinates; overrides the city list. */
+  customLocation: CustomLocation | null;
   use24hFormat: boolean;
   enabledNotificationPrayer: PrayerName | null;
   enabledNotificationPrayers: PrayerName[];
@@ -72,6 +75,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   useDeviceTimezone: true,
   manualTimezone: 'Asia/Riyadh',
   selectedCityIndex: 0,
+  customLocation: null,
   use24hFormat: false,
   enabledNotificationPrayer: null,
   enabledNotificationPrayers: [],
@@ -305,7 +309,10 @@ export const [AppProvider, useApp] = createContextHook(() => {
     return () => clearInterval(interval);
   }, []);
 
-  const city: City = cities[settings.selectedCityIndex] || cities[0];
+  const city: City = useMemo(
+    () => (settings.customLocation ? cityFromCustom(settings.customLocation) : cities[settings.selectedCityIndex] || cities[0]),
+    [settings.customLocation, settings.selectedCityIndex],
+  );
 
   const timezoneOffset = useMemo(() => {
     if (settings.useDeviceTimezone) {

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Bell, Settings, MapPin, ChevronDown } from 'lucide-react-native';
 import { useApp } from '@/providers/AppProvider';
+import { formatCityLabel } from '@/utils/location';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import { space, touch, screenPadding } from '@/constants/layout';
 import { HeaderDecor, MosqueLogo } from '@/components/home/HomeArt';
@@ -19,7 +20,7 @@ interface AppHeaderProps {
 export default function AppHeader({ topInset, onNotifications, onSettings, onLocation }: AppHeaderProps) {
   const { theme, city } = useApp();
   const { width } = useWindowDimensions();
-  const cityLabel = city.name === city.country ? city.name : `${city.name}, ${city.country}`;
+  const cityLabel = formatCityLabel(city);
 
   return (
     <View style={[styles.root, { paddingTop: topInset + space.xs }]}>

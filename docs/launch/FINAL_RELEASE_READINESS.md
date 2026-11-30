@@ -9,30 +9,31 @@ Prayer times (10 calculation methods, now 12), Asr madhab, high-latitude rules, 
 - Alerts for all five prayers now free (was 1 free).
 - Annual-only Premium; new paywall copy and layout; Continue with Free; Manage Subscription on the paywall.
 - Hijri date now Umm al-Qura plus a user adjustment.
+- Location: Use my location and manual coordinates.
+- Radio: station picker (11 featured + full mp3quran directory), dead streams replaced, remembered choice.
+- Umm al-Qura Isha 120 minutes in Ramadan; translation footnote digits removed; dead "Reciter Playback" row removed.
 - Added Share, Kemenag and UAE methods, i18n layer.
 - Quran cache expiry deletes old entries; API data validated.
 
 ## Tests
-- Executed and passed: type check, lint (0 errors), 15 unit tests, accuracy cross-check, web build, 44 browser e2e checks, 120-run visual probe.
+- Executed and passed: type check, lint (0 errors), 18 unit tests, accuracy cross-check, web build, 48 browser e2e checks, 120-run visual probe.
 - Failed: none open.
 - Not executed: everything that needs a device or store (notifications firing, azan playback, radio playback, sensors, purchases, restore against a store, renewal, expiry, refund, grace period, offline on device, restart, low memory, battery, screen reader, iOS build). Details in TEST_RESULTS.md.
 
 ## Release blockers (in order)
 1. **Store accounts and products.** Apple Developer and Google Play accounts; `quran_premium_yearly` at US$0.99 in both; RevenueCat production keys; Apple P8 key; Google service account. (You.)
-2. **Location coverage.** Only 40 fixed cities, no GPS or custom coordinates. A worldwide app gives users far from these cities wrong times (e.g. Medan vs Jakarta is about an hour). Fix: "Use my location" (when-in-use) plus manual coordinates. Needs `expo-location` and a new EAS build. Recommended next batch. (Claude, with your go-ahead.)
-3. **Quran API.** App uses the legacy unauthenticated `api.quran.com`; Quran Foundation documents an authenticated API with backend-held credentials. Choose proxy or bundled Tanzil text. (Decision: you. Build: Claude.)
-4. **Licensing in writing.** Radio streams (mp3quran, qurango, radiojar) and the 49 translations have no confirmed commercial permission. (You email; templates on request.)
+2. **Location coverage: fixed in code.** "Use my location" (when-in-use permission, one reading, rounded to ~100 m, kept on the phone) and manual coordinates, in the city picker and onboarding. Needs a **new EAS development build** (native module `expo-location`); until then the button explains that an update is needed and the city list still works.
+3. **Quran API: proxy built, not deployed.** `quran-proxy/` + `EXPO_PUBLIC_QURAN_API_BASE`. Needs your Quran Foundation Developer Console credentials and approval to create a Vercel project. Until then the app keeps the public endpoint.
+4. **Licensing in writing.** Radio now uses only mp3quran.net's public station directory (3 of the 5 old stream URLs were dead; one was a single surah file, not radio). Still ask mp3quran.net and the translation rights holders for written confirmation.
 5. **Live legal pages** still describe a monthly plan: deploy the updated Privacy, Terms and Subscription Terms to cvidspro.com (cvids repo).
 6. **Native test pass** on Android and iOS, including a sandbox purchase, restore, cancel and expiry.
 7. **Official timetable comparison** for MUIS, JAKIM, Kemenag, Umm al-Qura and Diyanet.
 
 ## Remaining technical risks
 - High-latitude precision up to 3 minutes vs reference around the equinox.
-- Umm al-Qura Isha is fixed at 90 minutes (120 in Ramadan is not automatic).
 - Dependency advisories in build tooling; fix with a planned Expo SDK upgrade.
 - Unused native dependencies still bundled (remove at SDK upgrade).
 - Hijri via platform calendar not yet confirmed on a real phone (falls back to tabular if missing).
-- Reciter audio row says "Audio temporarily unavailable": remove or license.
 
 ## Estimated operating costs
 About US$0 per month in infrastructure at any user count today. Store fee 15%, RevenueCat 1% above US$2,500/month, sales tax inside the price. At 1M payers about US$764k net of store, tax and RevenueCat. See OPERATING_COST_PROJECTION.md.

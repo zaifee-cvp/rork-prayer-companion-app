@@ -50,7 +50,6 @@ import { useApp } from '@/providers/AppProvider';
 import { t } from '@/i18n';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
-import cities from '@/constants/cities';
 import { CALCULATION_METHODS, PrayerName, PRAYER_DISPLAY_NAMES } from '@/utils/prayer-times';
 import { AZAN_SOUNDS } from '@/constants/azan-sounds';
 
@@ -69,7 +68,7 @@ const TIMEZONES = [
 ];
 
 export default function MoreScreen() {
-  const { theme, isDark, settings, updateSettings, azanPlaying, stopAzan: handleStopAzan, playAzanPreview, restorePurchases, isRestoring, customerInfo } = useApp();
+  const { theme, isDark, settings, updateSettings, azanPlaying, stopAzan: handleStopAzan, playAzanPreview, restorePurchases, isRestoring, customerInfo, city } = useApp();
   const insets = useSafeAreaInsets();
   const { focus } = useLocalSearchParams<{ focus?: string }>();
   const scrollRef = useRef<ScrollView>(null);
@@ -84,7 +83,6 @@ export default function MoreScreen() {
   }, [focus]);
   const router = useRouter();
   const [activeModal, setActiveModal] = useState<ModalType>(null);
-  const currentCity = cities[settings.selectedCityIndex] || cities[0];
   const currentMethod = CALCULATION_METHODS[settings.calculationMethod];
 
   const handleRestore = async () => {
@@ -145,7 +143,7 @@ export default function MoreScreen() {
             <MapPin size={18} color={Colors.primary} strokeWidth={1.8} />
             <View style={styles.rowContent}>
               <Text style={[styles.rowText, { color: theme.text }]}>City</Text>
-              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>{currentCity.name}</Text>
+              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>{city.name}</Text>
             </View>
             <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
           </TouchableOpacity>
@@ -455,14 +453,7 @@ export default function MoreScreen() {
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
-          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>QURAN AUDIO</Text>
-          <View style={styles.row}>
-            <VolumeX size={18} color={theme.textTertiary} strokeWidth={1.8} />
-            <View style={styles.rowContent}>
-              <Text style={[styles.rowText, { color: theme.textTertiary }]}>Reciter Playback</Text>
-              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>Audio temporarily unavailable</Text>
-            </View>
-          </View>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>LIVE RADIO</Text>
           <TouchableOpacity style={styles.row} onPress={() => router.push('/radio' as any)}>
             <Radio size={18} color={Colors.primary} strokeWidth={1.8} />
             <View style={styles.rowContent}>
@@ -553,7 +544,7 @@ export default function MoreScreen() {
           </TouchableOpacity>
           <View style={styles.row}>
             <Text style={[styles.rowText, { color: theme.textTertiary, marginLeft: 32, fontSize: 13 }]}>
-              Quran text and translations: Quran.com (Quran Foundation){'\n'}
+              Quran text and translations: Quran.com (Quran Foundation){'\n'}Live radio: mp3quran.net (Quran Audio Library){'\n'}
               {AZAN_SOUNDS.map((s) => `${s.name}: ${s.reciter}`).join('\n')}
             </Text>
           </View>

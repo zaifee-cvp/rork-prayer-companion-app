@@ -7,23 +7,41 @@ import {
   ActivityIndicator,
   Animated,
   Platform,
+  Modal,
+  FlatList,
+  TextInput,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Audio } from 'expo-av';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, Stack } from 'expo-router';
-import { ChevronLeft, Radio, Play, Pause, AlertCircle, Volume2 } from 'lucide-react-native';
+import { ChevronLeft, Radio, Play, Pause, AlertCircle, Volume2, ListMusic, Check } from 'lucide-react-native';
+import { DEFAULT_STATION, FEATURED_STATIONS, RADIO_CREDIT, RADIO_DIRECTORY_URL, RadioStation, parseDirectory, streamCandidates } from '@/constants/radio-stations';
 import { useApp } from '@/providers/AppProvider';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 
-const RADIO_STREAMS = [
-  'https://qurango.com/radio/tarateel',
-  'https://backup.qurango.com/radio/tarateel',
-  'https://stream.radiojar.com/0tpy1h0kxtzuv',
-  'https://Qurango.com/radio/alafpiglxobuv',
-  'https://server8.mp3quran.net/afs/009.mp3',
-];
+const STATION_KEY = '@prayer_companion_radio_station';
+const DIRECTORY_KEY = '@prayer_companion_radio_directory';
+const DIRECTORY_TTL = 7 * 24 * 60 * 60 * 1000;
+
+/** Full station directory: cached for a week, refreshed from mp3quran.net. */
+async function loadDirectory(): Promise<RadioStation[]> {
+  try {
+    const cached = await AsyncStorage.getItem(DIRECTORY_KEY);
+    if (cached) {
+      const { at, stations } = JSON.parse(cached);
+      if (Date.now() - at < DIRECTORY_TTL && Array.isArray(stations) && stations.length) return stations;
+    }
+  } catch {}
+  const res = await fetch(RADIO_DIRECTORY_URL);
+  if (!res.ok) throw new Error('directory');
+  const stations = parseDirectory(await res.json());
+  if (!stations.length) throw new Error('directory');
+  AsyncStorage.setItem(DIRECTORY_KEY, JSON.stringify({ at: Date.now(), stations })).catch(() => {});
+  return stations;
+}
 
 type RadioState = 'idle' | 'loading' | 'playing' | 'error';
 
@@ -36,6 +54,30 @@ export default function RadioScreen() {
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const isMountedRef = useRef(true);
+  const [station, setStation] = useState<RadioStation>(DEFAULT_STATION);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [directory, setDirectory] = useState<RadioStation[] | null>(null);
+  const [directoryState, setDirectoryState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    AsyncStorage.getItem(STATION_KEY)
+      .then((v) => {
+        if (!v) return;
+        const s = JSON.parse(v);
+        if (s?.url && typeof s.url === 'string' && s.url.startsWith('https://') && s.name) setStation(s);
+      })
+      .catch(() => {});
+  }, []);
+
+  const openPicker = useCallback(() => {
+    setPickerOpen(true);
+    if (directory || directoryState === 'loading') return;
+    setDirectoryState('loading');
+    loadDirectory()
+      .then((list) => { setDirectory(list); setDirectoryState('idle'); })
+      .catch(() => setDirectoryState('error'));
+  }, [directory, directoryState]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -74,10 +116,22 @@ export default function RadioScreen() {
     }
   }, [radioState, pulseAnim]);
 
-  const handlePlay = useCallback(async () => {
-    if (radioState === 'loading') return;
+  const stopSound = useCallback(async () => {
+    if (soundRef.current) {
+      try {
+        await soundRef.current.stopAsync();
+        await soundRef.current.unloadAsync();
+      } catch (e) { console.log('[Radio] Stop error:', e); }
+      soundRef.current = null;
+    }
+  }, []);
 
-    if (radioState === 'playing') {
+  const handlePlay = useCallback(async (override?: RadioStation) => {
+    if (radioState === 'loading') return;
+    const target = override ?? station;
+    const streams = streamCandidates(target.url);
+
+    if (radioState === 'playing' && !override) {
       console.log('[Radio] Stopping stream');
       if (soundRef.current) {
         try {
@@ -93,10 +147,10 @@ export default function RadioScreen() {
     setRadioState('loading');
 
     let loaded = false;
-    for (let i = 0; i < RADIO_STREAMS.length; i++) {
+    for (let i = 0; i < streams.length; i++) {
       if (!isMountedRef.current) return;
-      const url = RADIO_STREAMS[i];
-      console.log(`[Radio] Trying stream ${i + 1}/${RADIO_STREAMS.length}:`, url);
+      const url = streams[i];
+      console.log(`[Radio] Trying stream ${i + 1}/${streams.length}:`, url);
       try {
         if (soundRef.current) {
           try { await soundRef.current.unloadAsync(); } catch (_e) {}
@@ -150,7 +204,23 @@ export default function RadioScreen() {
       console.log('[Radio] All streams failed');
       setRadioState('error');
     }
-  }, [radioState]);
+  }, [radioState, station]);
+
+  const chooseStation = useCallback(async (next: RadioStation) => {
+    setPickerOpen(false);
+    setQuery('');
+    setStation(next);
+    AsyncStorage.setItem(STATION_KEY, JSON.stringify(next)).catch(() => {});
+    if (radioState === 'playing' || radioState === 'error') {
+      await stopSound();
+      setRadioState('idle');
+      // Start the new station straight away when something was already playing.
+      setTimeout(() => { handlePlayRef.current?.(next); }, 0);
+    }
+  }, [radioState, stopSound]);
+
+  const handlePlayRef = useRef<typeof handlePlay | null>(null);
+  handlePlayRef.current = handlePlay;
 
   const handleRetry = useCallback(() => {
     console.log('[Radio] Retrying stream');
@@ -225,7 +295,7 @@ export default function RadioScreen() {
             ]}
           >
             <TouchableOpacity
-              onPress={radioState === 'error' ? handleRetry : handlePlay}
+              onPress={radioState === 'error' ? handleRetry : () => handlePlay()}
               activeOpacity={0.8}
               disabled={radioState === 'loading'}
               style={styles.playerTouchable}
@@ -271,18 +341,24 @@ export default function RadioScreen() {
 
         <View style={styles.infoSection}>
           <Radio size={18} color={Colors.primary} strokeWidth={1.8} />
-          <Text style={[styles.stationName, { color: theme.text }]}>
-            {'Quran Radio \u2014 Tarateel'}
-          </Text>
-          <Text style={[styles.stationDesc, { color: theme.textSecondary }]}>
-            {'Live recitation from official public broadcast'}
-          </Text>
+          <Text style={[styles.stationName, { color: theme.text }]}>{station.name}</Text>
+          <Text style={[styles.stationDesc, { color: theme.textSecondary }]}>Live Quran radio · needs internet</Text>
+          <TouchableOpacity
+            style={[styles.changeBtn, { borderColor: theme.border }]}
+            onPress={openPicker}
+            accessibilityRole="button"
+            accessibilityLabel={`Station: ${station.name}. Change station`}
+            testID="radio-change-station"
+          >
+            <ListMusic size={16} color={theme.accentText} strokeWidth={1.8} />
+            <Text style={[styles.changeText, { color: theme.accentText }]}>Change station</Text>
+          </TouchableOpacity>
         </View>
 
         {radioState === 'error' ? (
           <View style={styles.errorSection}>
             <Text style={[styles.errorText, { color: theme.dangerText }]}>
-              Stream unavailable, please try again
+              This station is not responding. Try again or choose another station.
             </Text>
             <TouchableOpacity style={[styles.actionBtn, { backgroundColor: Colors.primaryFill }]} onPress={handleRetry} activeOpacity={0.7}>
               <Text style={styles.actionBtnText}>Try Again</Text>
@@ -298,7 +374,7 @@ export default function RadioScreen() {
                   : Colors.primaryFill,
               },
             ]}
-            onPress={handlePlay}
+            onPress={() => handlePlay()}
             activeOpacity={0.7}
             disabled={radioState === 'loading'}
           >
@@ -321,14 +397,87 @@ export default function RadioScreen() {
 
       <View style={[styles.disclaimer, { paddingBottom: insets.bottom + 16 }]}>
         <Text style={[styles.disclaimerText, { color: theme.textTertiary }]}>
-          This is a live public broadcast stream. All rights belong to the original broadcaster.
+          {RADIO_CREDIT}. All rights belong to the broadcasters.
         </Text>
       </View>
+
+      <Modal visible={pickerOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setPickerOpen(false)}>
+        <View style={[styles.sheet, { backgroundColor: theme.background }]}>
+          <View style={[styles.sheetHeader, { borderBottomColor: theme.border }]}>
+            <Text style={[styles.sheetTitle, { color: theme.text }]}>Choose a station</Text>
+            <TouchableOpacity onPress={() => setPickerOpen(false)} style={styles.sheetDone} accessibilityRole="button" testID="radio-picker-done">
+              <Text style={[styles.sheetDoneText, { color: theme.accentText }]}>Done</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={[styles.searchBox, { backgroundColor: theme.surfaceSecondary }]}>
+            <TextInput
+              style={[styles.searchInput, { color: theme.text }]}
+              placeholder="Search stations"
+              placeholderTextColor={theme.textTertiary}
+              value={query}
+              onChangeText={setQuery}
+              accessibilityLabel="Search stations"
+              testID="radio-search"
+            />
+          </View>
+          <FlatList
+            data={(() => {
+              const q = query.trim().toLowerCase();
+              const featuredIds = new Set(FEATURED_STATIONS.map((x) => x.id));
+              const featured = FEATURED_STATIONS.filter((x) => !q || x.name.toLowerCase().includes(q)).map((x) => ({ ...x, section: 'Featured' }));
+              const rest = (directory ?? []).filter((x) => !featuredIds.has(x.id) && (!q || x.name.toLowerCase().includes(q))).map((x) => ({ ...x, section: 'All stations' }));
+              return [...featured, ...rest];
+            })()}
+            keyExtractor={(item) => `${item.section}-${item.id}`}
+            keyboardShouldPersistTaps="handled"
+            ListFooterComponent={
+              directoryState === 'loading' ? (
+                <View style={styles.sheetNote}><ActivityIndicator color={theme.accentText} /></View>
+              ) : directoryState === 'error' ? (
+                <Text style={[styles.sheetNoteText, { color: theme.textSecondary }]}>More stations could not be loaded. Check your connection and open this list again.</Text>
+              ) : null
+            }
+            renderItem={({ item }) => {
+              const selected = item.url === station.url;
+              return (
+                <View>
+                  <TouchableOpacity
+                    style={[styles.stationRow, { borderBottomColor: theme.border }, selected && { backgroundColor: theme.active }]}
+                    onPress={() => chooseStation({ id: item.id, name: item.name, url: item.url })}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.stationRowText, { color: theme.text }]}>{item.name}</Text>
+                      <Text style={[styles.stationRowSub, { color: theme.textTertiary }]}>{item.section}</Text>
+                    </View>
+                    {selected && <Check size={16} color={theme.accentText} strokeWidth={2} />}
+                  </TouchableOpacity>
+                </View>
+              );
+            }}
+          />
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  changeBtn: { flexDirection: 'row' as const, alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, marginTop: 12 },
+  changeText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.semibold },
+  sheet: { flex: 1 },
+  sheetHeader: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'space-between', paddingLeft: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  sheetTitle: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.semibold },
+  sheetDone: { minHeight: 48, minWidth: 64, alignItems: 'center', justifyContent: 'center' },
+  sheetDoneText: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium },
+  searchBox: { margin: 16, borderRadius: 10, paddingHorizontal: 14 },
+  searchInput: { fontFamily: fontFamily.system, fontSize: 16, paddingVertical: 10 },
+  stationRow: { flexDirection: 'row' as const, alignItems: 'center', gap: 8, paddingHorizontal: 16, minHeight: 56, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  stationRowText: { fontFamily: fontFamily.system, fontSize: 15 },
+  stationRowSub: { fontFamily: fontFamily.system, fontSize: 12, marginTop: 2 },
+  sheetNote: { padding: 20, alignItems: 'center' },
+  sheetNoteText: { fontFamily: fontFamily.system, fontSize: 13, lineHeight: 18, padding: 20, textAlign: 'center' as const },
   root: { flex: 1 },
   header: { flexDirection: 'row' as const, alignItems: 'center', paddingBottom: 12, paddingHorizontal: 16 },
   backBtn: { width: 44, height: 44, justifyContent: 'center' },

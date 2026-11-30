@@ -25,6 +25,7 @@ import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import cities from '@/constants/cities';
 import { CALCULATION_METHODS } from '@/utils/prayer-times';
+import { locateOnce, formatCoordinate } from '@/utils/location';
 
 const STEPS = [
   { key: 'welcome', title: 'Prayer Companion', subtitle: 'Quran & Qibla — Your daily spiritual guide', icon: 'moon' },
@@ -36,6 +37,15 @@ const STEPS = [
 
 export default function OnboardingScreen() {
   const { theme, isDark, settings, updateSettings } = useApp();
+  const [locating, setLocating] = useState(false);
+  const [locMsg, setLocMsg] = useState<string | null>(null);
+  const useMyLocation = async () => {
+    setLocating(true); setLocMsg(null);
+    const res = await locateOnce();
+    setLocating(false);
+    if (res.ok) updateSettings({ customLocation: res.location });
+    else setLocMsg(res.reason === 'denied' ? 'Location permission is off. Choose a city below; you can change it later in Settings.' : res.reason === 'unavailable' ? 'Choose a city below. Location will be available after the next app update.' : 'Could not get your location. Choose a city below.');
+  };
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
@@ -102,6 +112,18 @@ export default function OnboardingScreen() {
               <MapPin size={28} color={Colors.primary} strokeWidth={1.8} />
               <Text style={[styles.stepTitle, { color: theme.text }]}>{currentStep.title}</Text>
               <Text style={[styles.stepSubtitle, { color: theme.textSecondary }]}>{currentStep.subtitle}</Text>
+              <TouchableOpacity
+                style={[styles.locBtn, { backgroundColor: settings.customLocation ? theme.active : theme.surfaceSecondary }]}
+                onPress={useMyLocation}
+                disabled={locating}
+                accessibilityRole="button"
+                testID="onboarding-use-location"
+              >
+                <Text style={[styles.locBtnText, { color: theme.accentText }]}>
+                  {locating ? 'Finding your location…' : settings.customLocation ? `Using ${settings.customLocation.name} · ${formatCoordinate(settings.customLocation.lat, settings.customLocation.lng)}` : 'Use my location'}
+                </Text>
+              </TouchableOpacity>
+              {locMsg ? <Text style={[styles.locMsg, { color: theme.textSecondary }]}>{locMsg}</Text> : null}
               <View style={[styles.searchBox, { backgroundColor: theme.surfaceSecondary }]}>
                 <TextInput
                   style={[styles.searchInput, { color: theme.text }]}
@@ -114,16 +136,16 @@ export default function OnboardingScreen() {
               <FlatList
                 data={filteredCities.slice(0, 20)}
                 keyExtractor={(_, i) => String(i)}
-                ListEmptyComponent={citySearch.trim() ? <EmptySearch query={citySearch} noun="city" hint="Only listed cities are available. Choose the nearest city in your time zone." /> : null}
+                ListEmptyComponent={citySearch.trim() ? <EmptySearch query={citySearch} noun="city" hint="Not listed? Tap Use my location above, or enter coordinates later in Settings." /> : null}
                 style={styles.listContainer}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => {
                   const idx = cities.indexOf(item);
-                  const selected = idx === settings.selectedCityIndex;
+                  const selected = !settings.customLocation && idx === settings.selectedCityIndex;
                   return (
                     <TouchableOpacity
                       style={[styles.listRow, selected && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.05)' }]}
-                      onPress={() => updateSettings({ selectedCityIndex: idx })}
+                      onPress={() => updateSettings({ selectedCityIndex: idx, customLocation: null })}
                     >
                       <View style={styles.listRowContent}>
                         <Text style={[styles.listRowTitle, { color: theme.text }]}>{item.name}</Text>
@@ -245,6 +267,9 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
+  locBtn: { minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, alignSelf: 'stretch', marginTop: 12 },
+  locBtnText: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.semibold, textAlign: 'center' as const },
+  locMsg: { fontFamily: fontFamily.system, fontSize: 13, lineHeight: 18, marginTop: 6, textAlign: 'center' as const },
   root: { flex: 1 },
   container: { flex: 1, paddingHorizontal: 20 },
   progressBar: { height: 3, borderRadius: 2, marginBottom: 24 },
