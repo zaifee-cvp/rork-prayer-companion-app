@@ -69,6 +69,9 @@ type Mode = 'tasbih' | 'free';
 
 export default function DhikrScreen() {
   const { theme, isDark, settings, addDhikrEntry, dhikrStreak } = useApp();
+  // Haptics are optional (Settings > Dhikr); a ref keeps the callbacks stable.
+  const hapticsRef = useRef(false);
+  hapticsRef.current = Platform.OS !== 'web' && settings.dhikrHaptics !== false;
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -115,7 +118,7 @@ export default function DhikrScreen() {
   const handleTap = useCallback(() => {
     if (sequenceComplete) return;
 
-    if (Platform.OS !== 'web') {
+    if (hapticsRef.current) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     animateTap();
@@ -124,7 +127,7 @@ export default function DhikrScreen() {
     setCount(newCount);
 
     if (mode === 'tasbih' && newCount >= currentStep.target) {
-      if (Platform.OS !== 'web') {
+      if (hapticsRef.current) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
       if (stepIndex < TASBIH_SEQUENCE.length - 1) {
@@ -143,7 +146,7 @@ export default function DhikrScreen() {
         });
       }
     } else if (mode === 'free' && newCount >= freeTarget) {
-      if (Platform.OS !== 'web') {
+      if (hapticsRef.current) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
       addDhikrEntry({
@@ -156,7 +159,7 @@ export default function DhikrScreen() {
   }, [count, mode, currentStep, stepIndex, freeTarget, sequenceComplete, animateTap, animateStepTransition, addDhikrEntry, totalTasbihCount]);
 
   const handleReset = useCallback(() => {
-    if (Platform.OS !== 'web') {
+    if (hapticsRef.current) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
     if (mode === 'tasbih') {
@@ -186,7 +189,7 @@ export default function DhikrScreen() {
 
   const switchMode = useCallback((newMode: Mode) => {
     if (newMode === mode) return;
-    if (Platform.OS !== 'web') {
+    if (hapticsRef.current) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     setMode(newMode);
@@ -313,7 +316,7 @@ export default function DhikrScreen() {
               color={ringColor}
               bgColor={isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)'}
             >
-              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.countText, { color: isStepComplete || sequenceComplete ? theme.goldText : theme.text }]}>
+              <Text maxFontSizeMultiplier={1.3} style={[styles.countText, { color: isStepComplete || sequenceComplete ? theme.goldText : theme.text }]}>
                 {count}
               </Text>
               <Text style={[styles.counterTarget, { color: theme.textTertiary }]}>
@@ -429,7 +432,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.medium },
   closeBg: { width: 34, height: 34, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
   scrollView: { flex: 1 },
-  scrollContent: { alignItems: 'center', paddingHorizontal: 24 },
+  scrollContent: { alignItems: 'center', paddingHorizontal: 20 },
   streakRow: {
     flexDirection: 'row' as const,
     alignItems: 'center',
@@ -448,14 +451,14 @@ const styles = StyleSheet.create({
   stepTranslit: { fontFamily: fontFamily.system, fontSize: 17, fontWeight: fw.medium, marginBottom: 4 },
   stepMeaning: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, fontStyle: 'italic' as const },
   presets: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'center', gap: 10, marginBottom: 28 },
-  presetBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 12 },
+  presetBtn: { paddingHorizontal: 24, minHeight: 48, justifyContent: 'center', borderRadius: 999 },
   presetText: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium },
   tapArea: { marginBottom: 16 },
   ringWrapper: {},
   countText: { fontFamily: fontFamily.system, fontSize: 52, fontWeight: fw.bold, letterSpacing: -1 },
   counterTarget: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.regular, marginTop: -4 },
   tapHint: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, marginBottom: 24 },
-  stepsCard: { width: '100%', borderRadius: 14, padding: 16, marginBottom: 16 },
+  stepsCard: { width: '100%', borderRadius: 20, padding: 16, marginBottom: 16 },
   stepsTitle: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.medium, letterSpacing: 0.8, textTransform: 'uppercase' as const, marginBottom: 12 },
   overallBar: { height: 3, borderRadius: 2, width: '100%', marginBottom: 16, overflow: 'hidden' as const },
   overallFill: { height: '100%', borderRadius: 2 },
@@ -468,9 +471,9 @@ const styles = StyleSheet.create({
   stepRowLabel: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular },
   doneLabel: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium },
   currentCount: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.bold },
-  targetRow: { flexDirection: 'row' as const, alignItems: 'center', gap: 10, borderRadius: 14, paddingHorizontal: 20, paddingVertical: 14, width: '100%' },
+  targetRow: { flexDirection: 'row' as const, alignItems: 'center', gap: 10, borderRadius: 20, paddingHorizontal: 20, paddingVertical: 14, width: '100%' },
   targetLabel: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium },
-  hadithCard: { width: '100%', borderRadius: 14, padding: 20, marginTop: 16, marginBottom: 16 },
+  hadithCard: { width: '100%', borderRadius: 20, padding: 20, marginTop: 16, marginBottom: 16 },
   hadithHeader: { flexDirection: 'row' as const, alignItems: 'center', gap: 8, marginBottom: 14 },
   hadithHeaderText: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium, letterSpacing: 0.8, textTransform: 'uppercase' as const },
   hadithQuote: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.medium, textAlign: 'center' as const, marginBottom: 8 },

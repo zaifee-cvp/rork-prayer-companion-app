@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,8 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import CityPickerModal from '@/components/CityPickerModal';
 import {
   Crown,
   MapPin,
@@ -41,10 +42,9 @@ import {
   Square,
 } from 'lucide-react-native';
 import Constants from 'expo-constants';
-import { FileText, AlarmClock, Mail } from 'lucide-react-native';
+import { FileText, AlarmClock, Mail, Vibrate } from 'lucide-react-native';
 import { openExactAlarmSettings, isAndroid14OrLater } from '@/utils/notifications';
 import { useApp } from '@/providers/AppProvider';
-import EmptySearch from '@/components/EmptySearch';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import cities from '@/constants/cities';
@@ -74,16 +74,19 @@ const TIMEZONES = [
 export default function MoreScreen() {
   const { theme, isDark, settings, updateSettings, azanPlaying, stopAzan: handleStopAzan, playAzanPreview, restorePurchases, isRestoring, customerInfo } = useApp();
   const insets = useSafeAreaInsets();
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const scrollRef = useRef<ScrollView>(null);
+  const notifY = useRef<number | null>(null);
+  // Home's bell opens Settings at Prayer Notifications.
+  useEffect(() => {
+    if (focus !== 'notifications') return;
+    const t = setTimeout(() => {
+      if (notifY.current !== null) scrollRef.current?.scrollTo({ y: Math.max(0, notifY.current - 12), animated: true });
+    }, 250);
+    return () => clearTimeout(t);
+  }, [focus]);
   const router = useRouter();
   const [activeModal, setActiveModal] = useState<ModalType>(null);
-  const [citySearch, setCitySearch] = useState('');
-
-  const filteredCities = cities.filter((c) => {
-    if (!citySearch.trim()) return true;
-    const q = citySearch.toLowerCase();
-    return c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q);
-  });
-
   const currentCity = cities[settings.selectedCityIndex] || cities[0];
   const currentMethod = CALCULATION_METHODS[settings.calculationMethod];
 
@@ -107,6 +110,7 @@ export default function MoreScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12 }]}
         showsVerticalScrollIndicator={false}
       >
@@ -255,7 +259,10 @@ export default function MoreScreen() {
           ))}
         </View>
 
-        <View style={[styles.section, { backgroundColor: theme.surface }]}>
+        <View
+          style={[styles.section, { backgroundColor: theme.surface }]}
+          onLayout={(e) => { notifY.current = e.nativeEvent.layout.y; }}
+        >
           <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>PRAYER NOTIFICATIONS</Text>
           {prayerNames.filter(n => n !== 'sunrise').map((name) => {
             const enabledArr = settings.enabledNotificationPrayers || [];
@@ -294,6 +301,20 @@ export default function MoreScreen() {
               Free version: 1 prayer notification. Unlock premium for all.
             </Text>
           )}
+        </View>
+
+        <View style={[styles.section, { backgroundColor: theme.surface }]}>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>DHIKR</Text>
+          <View style={styles.row}>
+            <Vibrate size={18} color={settings.dhikrHaptics !== false ? Colors.primary : theme.textTertiary} strokeWidth={1.8} />
+            <Text style={[styles.rowText, { color: theme.text }]}>Vibrate on each count</Text>
+            <Switch
+              value={settings.dhikrHaptics !== false}
+              onValueChange={(v) => updateSettings({ dhikrHaptics: v })}
+              trackColor={{ true: Colors.primary }}
+              accessibilityLabel="Vibrate on each dhikr count"
+            />
+          </View>
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
@@ -512,35 +533,7 @@ export default function MoreScreen() {
         <View style={{ height: 40 }} />
       </ScrollView>
 
-      <Modal visible={activeModal === 'city'} animationType="slide" presentationStyle="pageSheet">
-        <View style={[styles.modalRoot, { backgroundColor: theme.background }]}>
-          <View style={[styles.modalHeader, { borderBottomColor: theme.border }]}>
-            <Text style={[styles.modalTitle, { color: theme.text }]}>Select City</Text>
-            <TouchableOpacity onPress={() => { setActiveModal(null); setCitySearch(''); }}>
-              <Text style={[styles.modalDone, { color: theme.accentText }]}>Done</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={[styles.modalSearch, { backgroundColor: theme.surfaceSecondary }]}>
-            <TextInput style={[styles.modalSearchInput, { color: theme.text }]} placeholder="Search cities..." placeholderTextColor={theme.textTertiary} value={citySearch} onChangeText={setCitySearch} />
-          </View>
-          <FlatList
-            data={filteredCities}
-            keyExtractor={(_, i) => String(i)}
-            ListEmptyComponent={citySearch.trim() ? <EmptySearch query={citySearch} noun="city" hint="Only listed cities are available. Choose the nearest city in your time zone." /> : null}
-            renderItem={({ item }) => {
-              const realIdx = cities.indexOf(item);
-              const selected = realIdx === settings.selectedCityIndex;
-              return (
-                <TouchableOpacity style={[styles.modalRow, selected && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.04)' }]} onPress={() => { updateSettings({ selectedCityIndex: realIdx }); setActiveModal(null); setCitySearch(''); }}>
-                  <Text style={[styles.modalRowText, { color: theme.text }]}>{item.name}</Text>
-                  <Text style={[styles.modalRowSub, { color: theme.textTertiary }]}>{item.country}</Text>
-                  {selected && <Check size={16} color={Colors.primary} strokeWidth={2} />}
-                </TouchableOpacity>
-              );
-            }}
-          />
-        </View>
-      </Modal>
+      <CityPickerModal visible={activeModal === 'city'} onClose={() => setActiveModal(null)} />
 
       <Modal visible={activeModal === 'method'} animationType="slide" presentationStyle="pageSheet">
         <View style={[styles.modalRoot, { backgroundColor: theme.background }]}>
@@ -648,9 +641,9 @@ export default function MoreScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { paddingHorizontal: 24, paddingBottom: 40 },
+  scroll: { paddingHorizontal: 20, paddingBottom: 40 },
   title: { fontFamily: fontFamily.system, fontSize: 28, fontWeight: fw.bold, letterSpacing: -0.3, lineHeight: 34, marginBottom: 24, paddingTop: 8 },
-  section: { borderRadius: 14, padding: 4, marginBottom: 16 },
+  section: { borderRadius: 20, padding: 6, marginBottom: 16 },
   sectionLabel: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.medium, letterSpacing: 0.8, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
   row: { flexDirection: 'row' as const, alignItems: 'center', paddingHorizontal: 14, paddingVertical: 13, gap: 12 },
   rowContent: { flex: 1 },

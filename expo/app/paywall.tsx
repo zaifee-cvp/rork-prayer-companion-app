@@ -11,6 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { PREMIUM_FEATURES } from '@/constants/premium';
 import Purchases, { INTRO_ELIGIBILITY_STATUS, PurchasesPackage } from 'react-native-purchases';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -49,12 +50,9 @@ function freeTrialLabel(pkg: PurchasesPackage | undefined): string | null {
 const PRIVACY_URL = 'https://cvidspro.com/prayer-companion/privacy';
 const TERMS_URL = 'https://cvidspro.com/prayer-companion/terms';
 
-const PREMIUM_FEATURES = [
-  { icon: BookOpen, label: 'The complete Quran — all 114 surahs' },
-  { icon: Bell, label: 'Notifications for all five prayers' },
-  { icon: CalendarDays, label: 'Monthly prayer timetable' },
-  { icon: Flame, label: 'Dhikr streak tracking' },
-];
+// Labels come from the shared list so the paywall and Home card can't drift.
+const FEATURE_ICONS = { quran: BookOpen, alerts: Bell, monthly: CalendarDays, streak: Flame } as const;
+const FEATURES = PREMIUM_FEATURES.map((f) => ({ icon: FEATURE_ICONS[f.key], label: f.long }));
 
 const COMPARISON = [
   { label: 'Prayer times, Qibla & Hijri date', free: true },
@@ -167,13 +165,13 @@ export default function PaywallScreen() {
           <Crown size={28} color={Colors.gold} strokeWidth={1.8} />
         </View>
 
-        <Text style={[styles.title, { color: theme.text }]}>Unlock Focused,{"\n"}Uninterrupted Worship</Text>
+        <Text style={[styles.title, { color: theme.text }]}>Unlock the full{"\n"}Prayer Companion</Text>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
           Every feature in the app, on one simple subscription.
         </Text>
 
         <View style={styles.featuresSection}>
-          {PREMIUM_FEATURES.map((feat, idx) => (
+          {FEATURES.map((feat, idx) => (
             <View key={idx}>
               <View style={styles.featureRow}>
                 <View style={[styles.featureIcon, { backgroundColor: isDark ? 'rgba(107,158,145,0.1)' : 'rgba(107,158,145,0.08)' }]}>
@@ -181,7 +179,7 @@ export default function PaywallScreen() {
                 </View>
                 <Text style={[styles.featureLabel, { color: theme.text }]}>{feat.label}</Text>
               </View>
-              {idx < PREMIUM_FEATURES.length - 1 && (
+              {idx < FEATURES.length - 1 && (
                 <View style={[styles.featureDivider, { backgroundColor: theme.border }]} />
               )}
             </View>
@@ -350,7 +348,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   closeBtn: { position: 'absolute' as const, right: 16, zIndex: 10 },
   closeBg: { width: 34, height: 34, borderRadius: 17, justifyContent: 'center', alignItems: 'center' },
-  scroll: { paddingHorizontal: 24, alignItems: 'center' },
+  scroll: { paddingHorizontal: 20, alignItems: 'center' },
   crownCircle: { width: 64, height: 64, borderRadius: 20, justifyContent: 'center', alignItems: 'center', marginBottom: 20 },
   title: { fontFamily: fontFamily.system, fontSize: 26, fontWeight: fw.bold, textAlign: 'center' as const, letterSpacing: -0.4, lineHeight: 32 },
   subtitle: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.regular, textAlign: 'center' as const, marginTop: 10, lineHeight: 22, maxWidth: 290, color: undefined },
@@ -359,7 +357,7 @@ const styles = StyleSheet.create({
   featureIcon: { width: 34, height: 34, borderRadius: 11, justifyContent: 'center', alignItems: 'center' },
   featureLabel: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.regular, flex: 1 },
   planSection: { width: '100%', marginTop: 32, gap: 14, alignItems: 'center' },
-  planCard: { width: '100%', borderRadius: 14, overflow: 'hidden' },
+  planCard: { width: '100%', borderRadius: 20, overflow: 'hidden' },
   planBadge: { position: 'absolute' as const, top: -1, right: 12, zIndex: 1 },
   badgeBg: { paddingHorizontal: 10, paddingVertical: 4, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
   badgeText: { fontFamily: fontFamily.system, color: Colors.onGold, fontSize: 9, fontWeight: fw.bold, letterSpacing: 0.8 },

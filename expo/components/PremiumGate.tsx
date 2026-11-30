@@ -36,7 +36,7 @@ export default function PremiumGate({ children, locked, message = 'Upgrade to Pr
         accessibilityRole="button"
       >
         <Lock size={18} color="#fff" />
-        <Text style={styles.buttonText} numberOfLines={1} adjustsFontSizeToFit>
+        <Text style={styles.buttonText}>
           {message}
         </Text>
       </TouchableOpacity>

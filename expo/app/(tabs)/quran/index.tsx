@@ -106,7 +106,7 @@ export default function QuranScreen() {
           testID={`surah-${item.number}`}
         >
           <View style={[styles.numberBadge, { backgroundColor: isDark ? 'rgba(107,158,145,0.1)' : 'rgba(107,158,145,0.06)' }]}>
-            <Text style={[styles.numberText, { color: theme.accentText }]} numberOfLines={1} adjustsFontSizeToFit>{item.number}</Text>
+            <Text style={[styles.numberText, { color: theme.accentText }]}>{item.number}</Text>
           </View>
           <View style={styles.surahInfo}>
             <Text style={[styles.surahName, { color: theme.text }]}>{item.name}</Text>
@@ -181,7 +181,7 @@ export default function QuranScreen() {
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.titleRow}>
-          <View>
+          <View style={styles.titleCol}>
             <Text style={[styles.title, { color: theme.text }]}>Quran</Text>
             <Text style={[styles.subtitle, { color: theme.textTertiary }]}>
               {settings.isPremium ? 'Read with clarity and focus.' : `${PREVIEW_SURAHS.length} preview surahs · Read with clarity and focus.`}
@@ -316,8 +316,9 @@ export default function QuranScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: 24 },
-  titleRow: { flexDirection: 'row' as const, justifyContent: 'space-between', alignItems: 'flex-start', paddingTop: 8 },
+  header: { paddingHorizontal: 20 },
+  titleRow: { flexDirection: 'row' as const, justifyContent: 'space-between', alignItems: 'flex-start', paddingTop: 8, gap: 12 },
+  titleCol: { flex: 1 },
   title: { fontFamily: fontFamily.system, fontSize: 28, fontWeight: fw.bold, letterSpacing: -0.3, lineHeight: 34 },
   subtitle: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, marginTop: 4, marginBottom: 16 },
   currentLangChip: { flexDirection: 'row' as const, alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, marginTop: 6 },
@@ -329,14 +330,14 @@ const styles = StyleSheet.create({
   tabActive: {},
   tabInner: { flexDirection: 'row' as const, alignItems: 'center', gap: 5 },
   tabText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.semibold },
-  list: { paddingHorizontal: 24, paddingBottom: 40 },
+  list: { paddingHorizontal: 20, paddingBottom: 40 },
   radioButton: { flexDirection: 'row' as const, alignItems: 'center', marginHorizontal: 24, marginBottom: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, gap: 12 },
   radioIconBg: { width: 32, height: 32, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
   radioButtonInfo: { flex: 1 },
   radioButtonTitle: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium },
   radioButtonSub: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular, marginTop: 1 },
-  surahRow: { flexDirection: 'row' as const, alignItems: 'center', borderRadius: 12, padding: 14 },
-  numberBadge: { width: 38, height: 38, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
+  surahRow: { flexDirection: 'row' as const, alignItems: 'center', borderRadius: 16, padding: 14, minHeight: 64 },
+  numberBadge: { minWidth: 40, minHeight: 40, paddingHorizontal: 6, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
   numberText: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.medium },
   surahInfo: { flex: 1, marginLeft: 12 },
   surahName: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium, letterSpacing: -0.2 },
@@ -344,7 +345,7 @@ const styles = StyleSheet.create({
   surahRight: { alignItems: 'flex-end' },
   surahArabic: { fontFamily: fontFamily.system, fontSize: 20, fontWeight: fw.regular },
   lockBadge: { marginTop: 4, width: 22, height: 22, borderRadius: 7, justifyContent: 'center' as const, alignItems: 'center' as const },
-  juzRow: { flexDirection: 'row' as const, alignItems: 'center', borderRadius: 12, padding: 16, gap: 12 },
+  juzRow: { flexDirection: 'row' as const, alignItems: 'center', borderRadius: 16, padding: 16, gap: 12, minHeight: 64 },
   juzBadge: { width: 34, height: 34, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
   juzInfo: { flex: 1 },
   juzName: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium, letterSpacing: -0.2 },

@@ -55,6 +55,8 @@ export interface AppSettings {
   azanPlaybackEnabled: boolean;
   /** Last surah the user opened, for "Continue Reading" on Home. */
   lastReadSurah: number | null;
+  /** Vibrate on each dhikr count. */
+  dhikrHaptics: boolean;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -85,6 +87,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   azanSoundId: DEFAULT_AZAN_SOUND_ID,
   azanPlaybackEnabled: false,
   lastReadSurah: null,
+  dhikrHaptics: true,
 };
 
 const STORAGE_KEY = '@prayer_companion_settings';

@@ -246,7 +246,7 @@ export default function OnboardingScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  container: { flex: 1, paddingHorizontal: 24 },
+  container: { flex: 1, paddingHorizontal: 20 },
   progressBar: { height: 3, borderRadius: 2, marginBottom: 24 },
   progressFill: { height: 3, backgroundColor: Colors.primaryFill, borderRadius: 2 },
   content: { flex: 1 },
@@ -266,16 +266,16 @@ const styles = StyleSheet.create({
   listRowSub: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular, marginTop: 2 },
   choiceStep: { flex: 1, alignItems: 'center', paddingTop: 40 },
   choiceCards: { width: '100%', gap: 12, marginTop: 24 },
-  choiceCard: { borderRadius: 14, padding: 20, borderWidth: 1.5 },
+  choiceCard: { borderRadius: 20, padding: 20, borderWidth: 1.5 },
   choiceCardSelected: { borderColor: Colors.primary },
   choiceCheck: { position: 'absolute' as const, top: 12, right: 12, width: 26, height: 26, borderRadius: 13, backgroundColor: Colors.primaryFill, justifyContent: 'center', alignItems: 'center' },
   choiceTitle: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.medium },
   choiceDesc: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, marginTop: 6 },
-  notifCard: { width: '100%', borderRadius: 14, padding: 24, alignItems: 'center', gap: 16, marginTop: 24 },
+  notifCard: { width: '100%', borderRadius: 20, padding: 24, alignItems: 'center', gap: 16, marginTop: 24 },
   notifText: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.regular, textAlign: 'center' as const, lineHeight: 22 },
   footer: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'flex-end', gap: 16, paddingTop: 16 },
   skipBtn: { paddingVertical: 14, paddingHorizontal: 20 },
   skipText: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.regular },
-  nextBtn: { borderRadius: 14, overflow: 'hidden', flexDirection: 'row' as const, alignItems: 'center', paddingHorizontal: 24, paddingVertical: 14, gap: 6 },
+  nextBtn: { borderRadius: 999, minHeight: 52, overflow: 'hidden', flexDirection: 'row' as const, alignItems: 'center', paddingHorizontal: 24, paddingVertical: 14, gap: 6 },
   nextText: { fontFamily: fontFamily.system, color: '#fff', fontSize: 16, fontWeight: fw.medium },
 });
