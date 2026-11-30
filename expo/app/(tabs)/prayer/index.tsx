@@ -13,6 +13,7 @@ import PrayerRow from '@/components/ui/PrayerRow';
 import { useUpcomingPrayer } from '@/hooks/useUpcomingPrayer';
 import { useOffsetForDate } from '@/hooks/useOffsetForDate';
 import { gregorianToHijri, formatHijriDate } from '@/utils/hijri';
+import { firstOfMonth } from '@/utils/redesign-helpers';
 import {
   formatTime,
   PRAYER_DISPLAY_NAMES,
@@ -60,7 +61,7 @@ export default function PrayerScreen() {
 
   // Monthly: first of the target month, so stepping from the 31st never skips a month.
   const monthly = useMemo(() => {
-    const first = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1, 12);
+    const first = firstOfMonth(now, monthOffset);
     const year = first.getFullYear();
     const month = first.getMonth();
     const days = new Date(year, month + 1, 0).getDate();

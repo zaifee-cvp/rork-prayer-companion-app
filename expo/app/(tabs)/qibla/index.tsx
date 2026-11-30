@@ -11,6 +11,7 @@ import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import { radius as R, screenPadding, space, touch } from '@/constants/layout';
 import { calculateQiblaDirection, calculateDistance } from '@/utils/qibla';
 import SectionCard from '@/components/ui/SectionCard';
+import { nextDialRotation } from '@/utils/redesign-helpers';
 import { accuracyLabel, turnInstruction } from '@/components/ui/qibla-status';
 
 const DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -32,9 +33,7 @@ export default function QiblaScreen() {
   // Rotate the dial by -heading, taking the short way round across 0/360.
   useEffect(() => {
     if (heading === null) return;
-    let diff = -heading - prevTarget.current;
-    diff = ((((diff % 360) + 360) % 360) + 180) % 360 - 180; // normalise to [-180, 180)
-    const next = prevTarget.current + diff;
+    const next = nextDialRotation(prevTarget.current, heading);
     prevTarget.current = next;
     Animated.timing(rotateAnim, { toValue: next, duration: 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   }, [heading, rotateAnim]);

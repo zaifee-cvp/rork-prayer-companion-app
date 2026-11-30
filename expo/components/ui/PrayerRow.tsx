@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row' as const,
     alignItems: 'center',
-    gap: space.md,
+    gap: space.sm,
     minHeight: touch.min,
     paddingVertical: space.sm,
     paddingHorizontal: space.sm,
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   tile: { width: 40, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   name: { fontFamily: fontFamily.system, flex: 1, fontSize: 16, fontWeight: fw.regular, letterSpacing: -0.2 },
   marker: { fontSize: 15 },
-  time: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.regular, letterSpacing: -0.2, fontVariant: ['tabular-nums'] },
+  time: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.regular, letterSpacing: -0.2, fontVariant: ['tabular-nums'], flexShrink: 0 },
   bold: { fontWeight: fw.bold },
   withTrailing: { flexDirection: 'row' as const, alignItems: 'center', gap: 4 },
   flexRow: { flex: 1 },
