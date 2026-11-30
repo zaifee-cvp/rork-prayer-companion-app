@@ -14,6 +14,8 @@ export const CALCULATION_METHODS: Record<string, CalculationMethod> = {
   Singapore: { name: 'MUIS, Singapore', params: { fajr: 20, isha: 18 } },
   Turkey: { name: 'Diyanet, Turkey', params: { fajr: 18, isha: 17 } },
   France: { name: 'UOIF, France', params: { fajr: 12, isha: 12 } },
+  Kemenag: { name: 'Kemenag, Indonesia', params: { fajr: 20, isha: 18 } },
+  Dubai: { name: 'UAE (GAIAE)', params: { fajr: 18.2, isha: 18.2 } },
 };
 
 export type PrayerName = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';

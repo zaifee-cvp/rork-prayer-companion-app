@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Crown, ChevronRight } from 'lucide-react-native';
 import { useApp } from '@/providers/AppProvider';
+import { t } from '@/i18n';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import { radius, space, touch } from '@/constants/layout';
@@ -27,10 +28,10 @@ export default function PremiumCard({ onPress, style }: { onPress: () => void; s
         <Crown size={20} color={Colors.gold} strokeWidth={1.8} />
       </View>
       <View style={styles.text}>
-        <Text style={[styles.title, { color: theme.goldText }]}>Premium</Text>
-        <Text style={[styles.sub, { color: theme.textSecondary }]}>Full Quran and all alerts</Text>
+        <Text style={[styles.title, { color: theme.goldText }]}>{t('premium.row.title')}</Text>
+        <Text style={[styles.sub, { color: theme.textSecondary }]}>{t('premium.row.sub')}</Text>
       </View>
-      <Text style={[styles.cta, { color: theme.accentText }]}>See plans</Text>
+      <Text style={[styles.cta, { color: theme.accentText }]}>{t('premium.row.cta')}</Text>
       <ChevronRight size={16} color={theme.accentText} strokeWidth={1.8} />
     </TouchableOpacity>
   );

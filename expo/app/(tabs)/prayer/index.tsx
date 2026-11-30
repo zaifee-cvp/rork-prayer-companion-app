@@ -37,19 +37,15 @@ export default function PrayerScreen() {
     [dayOffset, now.toDateString()],
   );
   const dayTimes = useMemo(() => (dayOffset === 0 ? prayerTimes : calcFor(selectedDate)), [dayOffset, prayerTimes, calcFor, selectedDate]);
-  const dayHijri = useMemo(() => formatHijriDate(gregorianToHijri(selectedDate)), [selectedDate]);
+  const dayHijri = useMemo(() => formatHijriDate(gregorianToHijri(selectedDate, settings.hijriAdjustment ?? 0)), [selectedDate, settings.hijriAdjustment]);
   const dayLabel = dayOffset === 0 ? 'Today' : dayOffset === 1 ? 'Tomorrow' : dayOffset === -1 ? 'Yesterday'
     : selectedDate.toLocaleDateString('en-US', { weekday: 'long' });
   const dayDate = selectedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
 
-  // Alerts: same rule as Settings (free plan = 1 prayer; Premium = all five).
+  // Alerts: all five prayers are free for everyone (same rule as Settings).
   const enabled: PrayerName[] = settings.enabledNotificationPrayers || [];
   const toggleAlert = (name: PrayerName) => {
     const isOn = enabled.includes(name);
-    if (!isOn && !settings.isPremium && enabled.length >= 1) {
-      router.push('/paywall' as any);
-      return;
-    }
     const updated = isOn ? enabled.filter((p) => p !== name) : [...enabled, name];
     updateSettings({ enabledNotificationPrayers: updated, enabledNotificationPrayer: updated.length > 0 ? updated[0] : null });
   };
@@ -134,7 +130,6 @@ export default function PrayerScreen() {
         </View>
         <Text style={[styles.note, { color: theme.textSecondary }]}>
           {enabled.length === 0 ? 'Tap a bell for an alert at that time.' : `Alerts: ${enabled.map((p) => PRAYER_DISPLAY_NAMES[p]).join(', ')}.`}
-          {!settings.isPremium ? ' Free plan: 1 alert.' : ''}
         </Text>
       </SectionCard>
 

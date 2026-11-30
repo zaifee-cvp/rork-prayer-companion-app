@@ -1,4 +1,5 @@
 import { Tabs } from "expo-router";
+import { t } from '@/i18n';
 import { Home, Clock, Compass, BookOpen, LayoutGrid } from "lucide-react-native";
 import React from "react";
 import { Platform, View, StyleSheet } from "react-native";
@@ -45,11 +46,11 @@ export default function TabLayout() {
         },
       }}
     >
-      <Tabs.Screen name="(home)" options={{ title: "Home", tabBarIcon: icon(Home) }} />
-      <Tabs.Screen name="prayer" options={{ title: "Prayer", tabBarIcon: icon(Clock) }} />
-      <Tabs.Screen name="qibla" options={{ title: "Qibla", tabBarIcon: icon(Compass) }} />
-      <Tabs.Screen name="quran" options={{ title: "Quran", tabBarIcon: icon(BookOpen) }} />
-      <Tabs.Screen name="more" options={{ title: "More", tabBarIcon: icon(LayoutGrid) }} />
+      <Tabs.Screen name="(home)" options={{ title: t('tabs.home'), tabBarIcon: icon(Home) }} />
+      <Tabs.Screen name="prayer" options={{ title: t('tabs.prayer'), tabBarIcon: icon(Clock) }} />
+      <Tabs.Screen name="qibla" options={{ title: t('tabs.qibla'), tabBarIcon: icon(Compass) }} />
+      <Tabs.Screen name="quran" options={{ title: t('tabs.quran'), tabBarIcon: icon(BookOpen) }} />
+      <Tabs.Screen name="more" options={{ title: t('tabs.more'), tabBarIcon: icon(LayoutGrid) }} />
     </Tabs>
   );
 }

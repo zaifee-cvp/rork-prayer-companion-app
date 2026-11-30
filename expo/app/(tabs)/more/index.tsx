@@ -12,6 +12,7 @@ import {
   Modal,
   Linking,
   Platform,
+  Share,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -42,22 +43,18 @@ import {
   Square,
 } from 'lucide-react-native';
 import Constants from 'expo-constants';
-import { FileText, AlarmClock, Mail, Vibrate } from 'lucide-react-native';
+import { FileText, AlarmClock, Mail, Vibrate, Share2 } from 'lucide-react-native';
+import { PRIVACY_URL, TERMS_URL, STORE_SUBSCRIPTIONS_URL, SHARE_MESSAGE } from '@/constants/app-links';
 import { openExactAlarmSettings, isAndroid14OrLater } from '@/utils/notifications';
 import { useApp } from '@/providers/AppProvider';
+import { t } from '@/i18n';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import cities from '@/constants/cities';
 import { CALCULATION_METHODS, PrayerName, PRAYER_DISPLAY_NAMES } from '@/utils/prayer-times';
 import { AZAN_SOUNDS } from '@/constants/azan-sounds';
 
-const PRIVACY_URL = 'https://cvidspro.com/prayer-companion/privacy';
-const TERMS_URL = 'https://cvidspro.com/prayer-companion/terms';
 const SUPPORT_EMAIL = 'support@cvidspro.com';
-const STORE_SUBSCRIPTIONS_URL = Platform.select({
-  ios: 'https://apps.apple.com/account/subscriptions',
-  default: 'https://play.google.com/store/account/subscriptions',
-});
 
 type ModalType = 'city' | 'method' | 'timezone' | 'azan-sound' | null;
 
@@ -224,6 +221,41 @@ export default function MoreScreen() {
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
+          <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>HIJRI DATE</Text>
+          <View style={styles.adjustRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.adjustLabel, { color: theme.text }]}>Adjust by days</Text>
+              <Text style={[styles.rowValue, { color: theme.textTertiary }]}>Umm al-Qura calendar. Adjust to match your local moon sighting.</Text>
+            </View>
+            <View style={styles.adjustControls}>
+              <TouchableOpacity
+                style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                hitSlop={7}
+                onPress={() => updateSettings({ hijriAdjustment: Math.max(-2, (settings.hijriAdjustment ?? 0) - 1) })}
+                accessibilityRole="button"
+                accessibilityLabel="Hijri date one day earlier"
+                testID="hijri-minus"
+              >
+                <Text style={[styles.adjustBtnText, { color: theme.text }]}>−</Text>
+              </TouchableOpacity>
+              <Text style={[styles.adjustValue, { color: theme.text }]} testID="hijri-value">
+                {(settings.hijriAdjustment ?? 0) > 0 ? `+${settings.hijriAdjustment}` : settings.hijriAdjustment ?? 0}
+              </Text>
+              <TouchableOpacity
+                style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                hitSlop={7}
+                onPress={() => updateSettings({ hijriAdjustment: Math.min(2, (settings.hijriAdjustment ?? 0) + 1) })}
+                accessibilityRole="button"
+                accessibilityLabel="Hijri date one day later"
+                testID="hijri-plus"
+              >
+                <Text style={[styles.adjustBtnText, { color: theme.text }]}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+
+        <View style={[styles.section, { backgroundColor: theme.surface }]}>
           <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>ADJUSTMENTS (MINUTES)</Text>
           {prayerNames.map((name) => (
             <View key={name} style={styles.adjustRow}>
@@ -267,7 +299,6 @@ export default function MoreScreen() {
           {prayerNames.filter(n => n !== 'sunrise').map((name) => {
             const enabledArr = settings.enabledNotificationPrayers || [];
             const isEnabled = enabledArr.includes(name);
-            const freeLimit = !settings.isPremium && !isEnabled && enabledArr.length >= 1;
             return (
               <View key={name} style={styles.row}>
                 <Bell size={16} color={isEnabled ? Colors.primary : theme.textTertiary} strokeWidth={1.8} />
@@ -275,13 +306,11 @@ export default function MoreScreen() {
                 <Switch
                   value={isEnabled}
                   onValueChange={(v) => {
-                    if (freeLimit && v) { router.push('/paywall' as any); return; }
                     const current = settings.enabledNotificationPrayers || [];
                     const updated = v ? [...current, name] : current.filter((p: PrayerName) => p !== name);
                     updateSettings({ enabledNotificationPrayers: updated, enabledNotificationPrayer: updated.length > 0 ? updated[0] : null });
                   }}
                   trackColor={{ true: Colors.primary }}
-                  disabled={freeLimit}
                 />
               </View>
             );
@@ -295,11 +324,6 @@ export default function MoreScreen() {
               </View>
               <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
             </TouchableOpacity>
-          )}
-          {!settings.isPremium && (
-            <Text style={[styles.noteText, { color: theme.textTertiary }]}>
-              Free version: 1 prayer notification. Unlock premium for all.
-            </Text>
           )}
         </View>
 
@@ -500,6 +524,16 @@ export default function MoreScreen() {
           <Text style={[styles.sectionLabel, { color: theme.textTertiary }]}>ABOUT</Text>
           <TouchableOpacity
             style={styles.row}
+            onPress={() => { Share.share({ message: SHARE_MESSAGE }).catch(() => {}); }}
+            accessibilityRole="button"
+            testID="share-app"
+          >
+            <Share2 size={18} color={Colors.primary} strokeWidth={1.8} />
+            <Text style={[styles.rowText, { color: theme.text }]}>{t('settings.share')}</Text>
+            <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.row}
             onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Prayer Companion support')}`)}
             testID="contact-support"
           >
@@ -519,7 +553,7 @@ export default function MoreScreen() {
           </TouchableOpacity>
           <View style={styles.row}>
             <Text style={[styles.rowText, { color: theme.textTertiary, marginLeft: 32, fontSize: 13 }]}>
-              Quran text and translations: Quran.com{'\n'}
+              Quran text and translations: Quran.com (Quran Foundation){'\n'}
               {AZAN_SOUNDS.map((s) => `${s.name}: ${s.reciter}`).join('\n')}
             </Text>
           </View>

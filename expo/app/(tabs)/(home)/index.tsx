@@ -50,13 +50,14 @@ export default function HomeScreen() {
     Animated.timing(fadeAnim, { toValue: 1, duration: 350, useNativeDriver: true }).start();
   }, [fadeAnim]);
 
+  // Review prompt: never while the azan is playing (it waits until the azan stops).
   useEffect(() => {
-    if (!isLoading && settings.onboardingComplete && !reviewCheckedRef.current) {
+    if (!isLoading && settings.onboardingComplete && !azanPlaying && !reviewCheckedRef.current) {
       reviewCheckedRef.current = true;
       const timer = setTimeout(() => checkAndTriggerReview(settings.isPremium), 3000);
       return () => clearTimeout(timer);
     }
-  }, [isLoading, settings.onboardingComplete, settings.isPremium, checkAndTriggerReview]);
+  }, [isLoading, settings.onboardingComplete, settings.isPremium, azanPlaying, checkAndTriggerReview]);
 
   const upcoming = useUpcomingPrayer();
   const qiblaAngle = useMemo(() => calculateQiblaDirection(city.lat, city.lng), [city.lat, city.lng]);

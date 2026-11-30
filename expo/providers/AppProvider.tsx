@@ -57,6 +57,8 @@ export interface AppSettings {
   lastReadSurah: number | null;
   /** Vibrate on each dhikr count. */
   dhikrHaptics: boolean;
+  /** Days added to the Hijri date (-2..+2) to match local moon sighting. */
+  hijriAdjustment: number;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -88,6 +90,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   azanPlaybackEnabled: false,
   lastReadSurah: null,
   dhikrHaptics: true,
+  hijriAdjustment: 0,
 };
 
 const STORAGE_KEY = '@prayer_companion_settings';
@@ -335,7 +338,7 @@ export const [AppProvider, useApp] = createContextHook(() => {
 
   const nextPrayer = useMemo(() => getNextPrayer(prayerTimes, now), [prayerTimes, now]);
 
-  const hijriDate: HijriDate = useMemo(() => gregorianToHijri(now), [now.getDate()]);
+  const hijriDate: HijriDate = useMemo(() => gregorianToHijri(now, settings.hijriAdjustment ?? 0), [now.getDate(), settings.hijriAdjustment]);
 
   const isDark = useMemo(() => {
     if (settings.themeMode === 'light') return false;

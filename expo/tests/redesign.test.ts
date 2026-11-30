@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { calculatePrayerTimes, PrayerTimesResult } from '../utils/prayer-times';
 import { calculateQiblaDirection, calculateDistance } from '../utils/qibla';
-import { gregorianToHijri, formatHijriDate } from '../utils/hijri';
+import { gregorianToHijri, tabularHijri, formatHijriDate } from '../utils/hijri';
 import { toTrueHeading, nextDialRotation, firstOfMonth, offsetForDate, computeUpcoming } from '../utils/redesign-helpers';
 import { turnInstruction, accuracyLabel } from '../components/ui/qibla-status';
 import { PREMIUM_FEATURES } from '../constants/premium';
@@ -36,7 +36,8 @@ test('prayer times, Qibla bearing and Hijri dates match the pre-redesign baselin
   }
   for (const [ds, h] of Object.entries(baseline.hijri as Record<string, string>)) {
     const [y, m, d] = ds.split('-').map(Number);
-    assert.equal(formatHijriDate(gregorianToHijri(new Date(y, m - 1, d, 12))), h);
+    // Baseline was recorded with the tabular calendar, which is kept as the fallback.
+    assert.equal(formatHijriDate(tabularHijri(new Date(y, m - 1, d, 12))), h);
   }
 });
 
@@ -109,7 +110,7 @@ test('after Isha the next prayer rolls over to tomorrow\'s Fajr', () => {
 });
 
 test('Premium card/paywall list matches the real gates', () => {
-  assert.deepEqual(PREMIUM_FEATURES.map((f) => f.key), ['quran', 'alerts', 'monthly', 'streak']);
+  assert.deepEqual(PREMIUM_FEATURES.map((f) => f.key), ['quran', 'translations', 'monthly', 'streak']);
   for (const f of PREMIUM_FEATURES) assert.ok(!/offline|ad-free|no ads/i.test(f.short + f.long), f.key);
 });
 
@@ -118,4 +119,45 @@ test('fitsCompactRow: 4-up shortcuts on normal phones, stacked on narrow or larg
   assert.equal(fitsCompactRow(360, 1), true);
   assert.equal(fitsCompactRow(339, 1), false);
   assert.equal(fitsCompactRow(390, 1.3), false);
+});
+
+test('headlinePrice: 99 cents only for a real USD 0.99 store price, else the store string', async () => {
+  const { headlinePrice } = await import('../constants/premium');
+  assert.equal(headlinePrice({ price: 0.99, currencyCode: 'USD', priceString: '$0.99' }), '99¢');
+  assert.equal(headlinePrice({ price: 4.5, currencyCode: 'MYR', priceString: 'RM4.50' }), 'RM4.50');
+  assert.equal(headlinePrice({ price: 1.29, currencyCode: 'USD', priceString: '$1.29' }), '$1.29');
+  assert.equal(headlinePrice(undefined), null);
+});
+
+test('Premium list never claims free features (alerts, no-ads) as Premium benefits', async () => {
+  const { PREMIUM_FEATURES, FREE_FEATURES } = await import('../constants/premium');
+  const premiumText = PREMIUM_FEATURES.map((f) => f.long + ' ' + f.short).join(' ').toLowerCase();
+  assert.ok(!/alert|notification|\bads?\b|advert/.test(premiumText));
+  assert.ok(FREE_FEATURES.some((f) => /all five prayers/.test(f)));
+});
+
+test('i18n: English fallback, placeholders, unreviewed languages never used', async () => {
+  const i18n = await import('../i18n/core');
+  assert.equal(i18n.resolveLanguage('ar'), 'en'); // not reviewed yet
+  assert.equal(i18n.resolveLanguage('xx'), 'en');
+  assert.equal(i18n.t('paywall.title.withPrice', { price: '99¢' }), '365 Days of Faith.\nJust 99¢.');
+  assert.equal(i18n.isRTL('ar'), true);
+  assert.equal(i18n.isRTL('ur'), true);
+  assert.equal(i18n.isRTL('ms'), false);
+});
+
+test('Hijri: Umm al-Qura used when available, matches the reference for 2026-2027, adjustment shifts days', () => {
+  const ref = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  let mismatches = 0;
+  for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2028, 0, 1); t += 86400000) {
+    const u = new Date(t);
+    const p = Object.fromEntries(ref.formatToParts(u).filter((x) => x.type !== 'literal').map((x) => [x.type, parseInt(x.value.replace(/[^0-9]/g, ''), 10)]));
+    const h = gregorianToHijri(new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), 12));
+    if (h.year !== p.year || h.month !== p.month || h.day !== p.day) mismatches++;
+  }
+  assert.equal(mismatches, 0);
+  const d = new Date(2026, 10, 30, 12);
+  assert.equal(formatHijriDate(gregorianToHijri(d)), '20 Jumada al-Thani 1448 AH');
+  assert.equal(formatHijriDate(gregorianToHijri(d, 1)), '21 Jumada al-Thani 1448 AH');
+  assert.equal(formatHijriDate(gregorianToHijri(d, -1)), '19 Jumada al-Thani 1448 AH');
 });

@@ -21,7 +21,9 @@ const HIJRI_MONTHS = [
   { en: 'Dhul Hijjah', ar: 'ذو الحجة' },
 ];
 
-export function gregorianToHijri(date: Date): HijriDate {
+/** Tabular (arithmetic) Islamic calendar. Kept as the fallback when the platform has
+ * no Umm al-Qura calendar; it is usually 1 day ahead of Umm al-Qura. */
+export function tabularHijri(date: Date): HijriDate {
   const gd = date.getDate();
   const gm = date.getMonth();
   const gy = date.getFullYear();
@@ -57,6 +59,51 @@ export function gregorianToHijri(date: Date): HijriDate {
     monthName: HIJRI_MONTHS[monthIdx].en,
     monthNameAr: HIJRI_MONTHS[monthIdx].ar,
   };
+}
+
+let umalquraFmt: Intl.DateTimeFormat | null | undefined;
+
+function hijriFromParts(parts: Intl.DateTimeFormatPart[]): { year: number; month: number; day: number } | null {
+  const num = (type: string) => {
+    const v = parts.find((p) => p.type === type)?.value;
+    return v ? parseInt(v.replace(/[^0-9]/g, ''), 10) : NaN;
+  };
+  const year = num('year'); const month = num('month'); const day = num('day');
+  if (!(year > 1300 && year < 1700 && month >= 1 && month <= 12 && day >= 1 && day <= 30)) return null;
+  return { year, month, day };
+}
+
+/** Umm al-Qura formatter from the platform (ICU on Android, Foundation on iOS), or
+ * null when the platform ignores the calendar. Self-checked once against a known
+ * date so a platform that silently falls back to Gregorian is never used. */
+function getUmalqura(): Intl.DateTimeFormat | null {
+  if (umalquraFmt !== undefined) return umalquraFmt;
+  try {
+    const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const check = hijriFromParts(f.formatToParts(new Date(Date.UTC(2026, 10, 30, 12))));
+    umalquraFmt = check && check.year === 1448 && check.month === 6 && check.day === 20 ? f : null;
+  } catch {
+    umalquraFmt = null;
+  }
+  return umalquraFmt;
+}
+
+/**
+ * Hijri date for a local calendar day. Uses the Umm al-Qura calendar when the
+ * platform provides it, else the tabular calendar. `adjustDays` (-2..+2) lets
+ * people match their local moon sighting, which can differ by a day or two.
+ */
+export function gregorianToHijri(date: Date, adjustDays = 0): HijriDate {
+  const local = new Date(date.getFullYear(), date.getMonth(), date.getDate() + Math.round(adjustDays), 12);
+  const f = getUmalqura();
+  if (f) {
+    const p = hijriFromParts(f.formatToParts(new Date(Date.UTC(local.getFullYear(), local.getMonth(), local.getDate(), 12))));
+    if (p) {
+      const m = HIJRI_MONTHS[p.month - 1];
+      return { ...p, monthName: m.en, monthNameAr: m.ar };
+    }
+  }
+  return tabularHijri(local);
 }
 
 export function formatHijriDate(hijri: HijriDate): string {

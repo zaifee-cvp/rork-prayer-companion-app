@@ -49,7 +49,8 @@ async function getCachedSurah(surahNum: number, translationId: number): Promise<
     const stored = await AsyncStorage.getItem(key);
     if (!stored) return null;
     const data = JSON.parse(stored) as CachedSurahData;
-    if (Date.now() - data.timestamp > CACHE_TTL) return null;
+    // Quran Foundation terms: cached content may be kept for at most 1 week.
+    if (!data?.timestamp || Date.now() - data.timestamp > CACHE_TTL) { await AsyncStorage.removeItem(key); return null; }
     return data;
   } catch { return null; }
 }
@@ -180,7 +181,11 @@ export default function SurahScreen() {
       const res = await fetch(url);
       if (!res.ok) throw new Error('Failed to fetch verses');
       const data = await res.json();
-      const verses = data.verses as QuranVerse[];
+      // Validate the response before caching or showing it.
+      const verses = data?.verses as QuranVerse[];
+      if (!Array.isArray(verses) || verses.length === 0 || !verses.every((v) => typeof v?.verse_number === 'number' && typeof v?.text_uthmani === 'string')) {
+        throw new Error('Unexpected Quran data');
+      }
       const transliterations: Record<number, string> = {};
       for (const verse of verses) {
         if (verse.words && verse.words.length > 0) {

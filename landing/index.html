@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prayer Companion: Quran &amp; Qibla</title>
+<meta name="description" content="Prayer times, azan alerts, Qibla direction, Quran and dhikr. Free with no ads. Premium is one small yearly price.">
+<meta property="og:title" content="Prayer Companion: Quran & Qibla">
+<meta property="og:description" content="Prayer times, azan alerts, Qibla, Quran and dhikr. Free, with no ads.">
+<meta property="og:image" content="https://cvidspro.com/prayer-companion/screens/home.jpg">
+<link rel="canonical" href="https://cvidspro.com/prayer-companion">
+<style>
+/* VOICE calm, devotional, plain words
+   IDEA a prayer-time card you keep by the door
+   PICTURE real app screens in phone frames
+   COLOUR sage #6B9E91 / deep sage #47766C, muted gold #C4A265, warm ivory #F7F6F3
+   TYPE system sans, four sizes; LAYOUT one column on phones, two on desktop */
+:root{--sage:#47766C;--sage2:#6B9E91;--gold:#C4A265;--ink:#202524;--muted:#505053;--bg:#F7F6F3;--card:#fff;--line:#E6E3DC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--sage)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(5vw,16px)}
+header{padding:20px 0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding:24px 0 48px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 14px;text-wrap:balance;letter-spacing:-.02em}
+.lede{font-size:18px;color:var(--muted);margin:0 0 24px;max-width:34em}
+.stores{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;border:0}
+.btn.primary{background:var(--sage);color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.price{font-size:15px;color:var(--muted)}
+.price b{color:var(--ink)}
+.phones{display:flex;gap:12px;justify-content:center;padding:0 4px}
+.phone{flex:0 1 190px;border-radius:26px;background:#111;padding:7px;box-shadow:0 18px 40px rgba(32,37,36,.18)}
+.phone img{display:block;width:100%;height:auto;border-radius:20px}
+.phone:nth-child(2){transform:translateY(22px)}
+.band{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:44px 0}
+.f h3{font-size:17px;margin:0 0 4px}
+.f p{margin:0;color:var(--muted);font-size:15px}
+.dot{width:36px;height:36px;border-radius:11px;background:#EAF2EF;margin-bottom:10px;position:relative}.dot::after{content:"";position:absolute;inset:11px;border-radius:50%;border:2.5px solid var(--sage2)}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:44px 0}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.plan.pro{border-color:var(--gold)}
+.plan h3{margin:0 0 4px;font-size:20px}
+.plan .amt{font-size:28px;font-weight:700;margin:6px 0 10px}
+.plan ul{margin:0;padding-left:18px;color:var(--muted)}
+.qr{display:flex;gap:24px;align-items:center;padding:8px 0 44px}
+.qr img{width:150px;height:150px;background:#fff;border-radius:12px;padding:8px;border:1px solid var(--line)}
+footer{padding:28px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer a{margin-right:16px}
+@media(max-width:820px){.hero{grid-template-columns:1fr;gap:28px}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid,.plans{grid-template-columns:1fr}.phone{flex:1 1 0;padding:5px;border-radius:20px}.phone img{border-radius:16px}.qr{flex-direction:column;align-items:flex-start}}
+@media(prefers-reduced-motion:no-preference){.phone{transition:transform .3s}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c-1.2 2.6-4.4 4.6-4.4 8.4 0 .9.2 1.7.5 2.4H14v23h20V16.8h-6.1c.3-.7.5-1.5.5-2.4C28.4 10.6 25.2 8.6 24 6Z" fill="none" stroke="#47766C" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 40V22m32 18V22M20 40v-8a4 4 0 0 1 8 0v8" fill="none" stroke="#47766C" stroke-width="2.4" stroke-linecap="round"/></svg>
+    Prayer Companion
+  </div>
+</header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Prayer times, Qibla and Quran, wherever you are.</h1>
+    <p class="lede">Accurate prayer times and azan alerts for all five prayers, the Qibla direction, the Hijri date, live Quran radio and a dhikr counter. Free, with no ads.</p>
+    <div class="stores">
+      <a class="btn primary" id="play" href="https://play.google.com/store/apps/details?id=net.cvidsproductions.prayercompanion">Get it on Google Play</a>
+      <a class="btn ghost" id="appstore" href="#" aria-disabled="true">App Store: coming soon</a>
+    </div>
+    <p class="price">Free to use. <b>Premium: US$0.99 a year</b>, shown in your local currency in the store.</p>
+  </div>
+  <div class="phones" aria-label="App screenshots">
+    <div class="phone"><img src="screens/home.jpg" alt="Home screen with next prayer and today's times" width="390" height="844" loading="eager"></div>
+    <div class="phone"><img src="screens/prayer.jpg" alt="Prayer times with alert bells" width="390" height="844" loading="lazy"></div>
+    <div class="phone"><img src="screens/qibla.jpg" alt="Qibla compass" width="390" height="844" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap grid">
+    <div class="f"><div class="dot" aria-hidden="true"></div><h3>Prayer times</h3><p>Calculated on your phone for your city, with recognised methods, Hanafi or standard Asr, and manual adjustments.</p></div>
+    <div class="f"><div class="dot" aria-hidden="true"></div><h3>Azan alerts</h3><p>Alerts for Fajr, Dhuhr, Asr, Maghrib and Isha, free. Choose which prayers to be reminded of.</p></div>
+    <div class="f"><div class="dot" aria-hidden="true"></div><h3>Qibla</h3><p>Bearing to the Kaaba from true north, with a live compass on phones that have one.</p></div>
+    <div class="f"><div class="dot" aria-hidden="true"></div><h3>Hijri calendar</h3><p>Today's Hijri date beside the Gregorian date.</p></div>
+    <div class="f"><div class="dot" aria-hidden="true"></div><h3>Quran</h3><p>Four surahs free, all 114 with Premium, with translations in many languages.</p></div>
+    <div class="f"><div class="dot" aria-hidden="true"></div><h3>Dhikr</h3><p>A tasbih counter that remembers where you were. Live Quran radio included.</p></div>
+  </div>
+</section>
+
+<section class="wrap plans" aria-label="Plans">
+  <div class="plan">
+    <h3>Free</h3>
+    <div class="amt">US$0</div>
+    <ul><li>Prayer times and alerts for all five prayers</li><li>Azan audio, Qibla, Hijri date</li><li>Live Quran radio and dhikr counter</li><li>4 surahs, light and dark mode</li><li>No ads</li></ul>
+  </div>
+  <div class="plan pro">
+    <h3>Premium</h3>
+    <div class="amt">US$0.99 / year</div>
+    <ul><li>Everything in Free</li><li>Complete Quran, all 114 surahs</li><li>Translations for every surah</li><li>Monthly prayer timetable</li><li>Dhikr progress tracking</li></ul>
+    <p class="price">Renews yearly. Cancel anytime in your store settings.</p>
+  </div>
+</section>
+
+<section class="wrap qr">
+  <img src="qr.svg" alt="QR code for this page">
+  <div>
+    <h3 style="margin:0 0 6px">Scan to download</h3>
+    <p class="price" style="margin:0">For mosque screens, posters and travel guides. The code opens this page, which sends each phone to its own store.</p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <a href="/prayer-companion/privacy">Privacy Policy</a><a href="/prayer-companion/terms">Terms of Service</a><a href="/prayer-companion/support">Support</a>
+  <p>&copy; 2026 C-Vids Productions, Singapore.</p>
+</footer>
+
+<script>
+{
+  // Fill in once the App Store listing exists (e.g. https://apps.apple.com/app/id1234567890).
+  const APP_STORE_URL = '';
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const play = document.getElementById('play');
+  const apple = document.getElementById('appstore');
+  if (APP_STORE_URL) {
+    apple.href = APP_STORE_URL; apple.textContent = 'Download on the App Store'; apple.removeAttribute('aria-disabled');
+  }
+  // Put the visitor's own store first.
+  if (isIOS && APP_STORE_URL) { apple.className = 'btn primary'; play.className = 'btn ghost'; apple.parentNode.prepend(apple); }
+  // QR codes on mosque screens can add ?go=1 to go straight to the store.
+  if (new URLSearchParams(location.search).get('go') === '1') {
+    if (isAndroid) location.replace(play.href);
+    else if (isIOS && APP_STORE_URL) location.replace(APP_STORE_URL);
+  }
+}
+</script>
+</body>
+</html>
