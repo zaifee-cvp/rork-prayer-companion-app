@@ -207,6 +207,7 @@ export default function PaywallScreen() {
             testID="plan-yearly"
             accessibilityRole="radio"
             accessibilityState={{ checked: selectedPlan === 'yearly' }}
+            aria-checked={selectedPlan === 'yearly'}
           >
             <View style={styles.planBadge}>
               <View style={[styles.badgeBg, { backgroundColor: Colors.gold }]}>
@@ -249,6 +250,7 @@ export default function PaywallScreen() {
             testID="plan-monthly"
             accessibilityRole="radio"
             accessibilityState={{ checked: selectedPlan === 'monthly' }}
+            aria-checked={selectedPlan === 'monthly'}
           >
             <View style={[styles.planContent, pair && styles.planContentPair]}>
               <View style={styles.planLeft}>
@@ -330,6 +332,7 @@ export default function PaywallScreen() {
             style={styles.compareToggle}
             accessibilityRole="button"
             accessibilityState={{ expanded: compareOpen }}
+            aria-expanded={compareOpen}
             testID="paywall-compare"
           >
             <Text style={[styles.comparisonTitle, { color: theme.text }]}>Compare Free and Premium</Text>
@@ -387,7 +390,7 @@ const styles = StyleSheet.create({
   planCard: { width: '100%', borderRadius: 20, overflow: 'hidden' },
   planBadge: { position: 'absolute' as const, top: -1, right: 12, zIndex: 1 },
   badgeBg: { paddingHorizontal: 10, paddingVertical: 4, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
-  badgeText: { fontFamily: fontFamily.system, color: Colors.onGold, fontSize: 9, fontWeight: fw.bold, letterSpacing: 0.8 },
+  badgeText: { fontFamily: fontFamily.system, color: Colors.onGold, fontSize: 12, fontWeight: fw.bold, letterSpacing: 0.6 },
   planContent: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'space-between', padding: 18 },
   planLeft: { flexDirection: 'row' as const, alignItems: 'center', gap: 12, flexShrink: 1, marginRight: 12 },
   radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#7A7A7D', justifyContent: 'center', alignItems: 'center' },
@@ -407,13 +410,13 @@ const styles = StyleSheet.create({
   comparisonTitle: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.semibold, letterSpacing: -0.2, flexShrink: 1 },
   comparisonHeader: { flexDirection: 'row' as const, paddingVertical: 8 },
   compHeaderLabel: { flex: 1, fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium },
-  compHeaderValue: { width: 56, textAlign: 'center' as const, fontFamily: fontFamily.system, fontSize: 10, fontWeight: fw.bold, letterSpacing: 0.6 },
+  compHeaderValue: { width: 56, textAlign: 'center' as const, fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.bold, letterSpacing: 0.6 },
   compRow: { flexDirection: 'row' as const, alignItems: 'center', paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   compLabel: { flex: 1, fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular },
   compValue: { width: 56, alignItems: 'center' },
   restoreBtn: { marginTop: 4, minHeight: 48, paddingHorizontal: 12, flexDirection: 'row' as const, alignItems: 'center', gap: 6 },
   restoreText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium },
-  legalText: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.regular, textAlign: 'center' as const, marginTop: 4, lineHeight: 15, paddingHorizontal: 4 },
+  legalText: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular, textAlign: 'center' as const, marginTop: 4, lineHeight: 16, paddingHorizontal: 4 },
   legalLinks: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 8 },
   legalLink: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium, textDecorationLine: 'underline' as const },
   loadingOverlay: { marginTop: 16, alignItems: 'center', gap: 8 },

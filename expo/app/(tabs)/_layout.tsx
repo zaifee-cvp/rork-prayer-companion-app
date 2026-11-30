@@ -39,7 +39,7 @@ export default function TabLayout() {
           ...(Platform.OS === 'web' ? { height: 64 } : {}),
         },
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: '600' as const,
           letterSpacing: 0.1,
         },

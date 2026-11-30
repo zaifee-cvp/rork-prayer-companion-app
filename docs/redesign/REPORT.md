@@ -111,3 +111,22 @@ Removed (no longer used): `components/ui/QiblaSummaryCard.tsx`, `components/home
 Verification: `npx tsc --noEmit` clean; eslint 0 errors (7 old warnings); `npm test` 11/11 pass including the prayer-time baseline (calculations untouched). Fit measured by script on the web build (scroll height minus view height). Not verified here: real device large-text setting (the web build does not scale with it) and live sensors. Sheet: `screenshots/09-fit-to-screen-360x740.png`.
 
 Rollback: `git reset --hard backup-30-Nov-2026-b8` (tag is local; this environment cannot push tags) or `git revert` the batch 8 commit.
+
+## Visual and functional QA (30 Nov 2026, batch 9)
+
+Run on the web build in Chromium: 12 screens x 6 viewports (360 to 1920) free/light, plus Premium light, Premium dark and free dark at phone widths (120 probe runs), and 40 functional checks at 390 and 1440.
+
+Fixed:
+- Contrast: light accent text #51786E -> #47766C (brand dark sage); next-prayer highlight was 4.33:1, now 4.53:1. White text on light sage (#6B9E91, 3.03:1) on Dhikr mode/preset buttons, surah view toggles and Radio "Start Listening" moved to #51786E (4.93:1). Dhikr transliteration used the ring colour (2.81:1), now accent text.
+- Text under 12px raised to 12px: tab labels, Settings section labels, surah toggles and verse numbers, Dhikr step numbers and hadith source, Radio LIVE badge and disclaimer, paywall BEST VALUE badge (was 9px), compare headers, renewal terms, Qibla NE/SE/SW/NW labels.
+- Qibla dial letters fell back to Times on web: SVG text now uses the system font.
+- Back buttons on surah and radio were 40x22: now 44x44.
+- Quran search input 15px -> 16px (iOS zooms in below 16px).
+- Alert bells, plan choices, tips and compare toggles now expose checked/expanded state (aria-checked / aria-expanded) as well as accessibilityState.
+- Web preview only: the app shows in a phone-width column (max 480) instead of stretching across a desktop browser. Native builds are untouched.
+
+Results after fixes: no page overflow at any width, no clipped text, no JS errors, no failed requests, CLS max 0.011, no emoji, no SGD, no old phone numbers. 40/40 functional checks pass (tabs, all Home shortcuts, city change, day navigation, alert toggle and free 1-alert limit, monthly lock and back, Qibla tips, Dhikr count/reset/free mode, paywall compare/plan/restore, Quran search and free lock, 24-hour setting, keyboard focus, onboarding from a fresh install, 404 Go Home).
+
+Open, needs a decision: Settings shows "Reciter Playback - Audio temporarily unavailable" (existing feature row, disabled). Remove the row or restore reciter audio; not changed here. Web-only warning: React Native Switch renders 40x20 in a browser (native size is normal).
+
+Rollback: `git reset --hard backup-30-Nov-2026-b9` or revert the batch 9 commit.

@@ -295,7 +295,7 @@ export default function RadioScreen() {
               {
                 backgroundColor: radioState === 'playing'
                   ? isDark ? 'rgba(212,87,78,0.1)' : 'rgba(212,87,78,0.08)'
-                  : Colors.primary,
+                  : Colors.primaryFill,
               },
             ]}
             onPress={handlePlay}
@@ -331,7 +331,7 @@ export default function RadioScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { flexDirection: 'row' as const, alignItems: 'center', paddingBottom: 12, paddingHorizontal: 16 },
-  backBtn: { width: 40 },
+  backBtn: { width: 44, height: 44, justifyContent: 'center' },
   headerTitle: { fontFamily: fontFamily.system, flex: 1, textAlign: 'center' as const, fontSize: 16, fontWeight: fw.medium },
   headerRight: { width: 40 },
   content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   waveBar: { width: 3, height: 28, borderRadius: 2 },
   liveIndicator: { flexDirection: 'row' as const, alignItems: 'center', gap: 6, marginTop: 16, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 10, backgroundColor: 'rgba(212,87,78,0.1)' },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.danger },
-  liveText: { fontFamily: fontFamily.system, fontSize: 10, fontWeight: fw.bold, letterSpacing: 1.2 },
+  liveText: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.bold, letterSpacing: 1 },
   infoSection: { alignItems: 'center', gap: 8, marginBottom: 32 },
   stationName: { fontFamily: fontFamily.system, fontSize: 20, fontWeight: fw.semibold, letterSpacing: -0.3, textAlign: 'center' as const },
   stationDesc: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, textAlign: 'center' as const },
@@ -374,6 +374,6 @@ const styles = StyleSheet.create({
   },
   actionBtnText: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium, color: '#fff' },
   disclaimer: { paddingHorizontal: 32 },
-  disclaimerText: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.regular, textAlign: 'center' as const, lineHeight: 16 },
+  disclaimerText: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular, textAlign: 'center' as const, lineHeight: 17 },
 });
 

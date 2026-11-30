@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Animated, Easing, TouchableOpacity, ScrollView, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Line, G, Text as SvgText, Rect } from 'react-native-svg';
+import Svg, { Circle, Line, Text as SvgText, Rect } from 'react-native-svg';
 import { AlertCircle, RefreshCw, Check, Info, CornerUpLeft, CornerUpRight, ChevronDown, ChevronUp } from 'lucide-react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useCompassHeading } from '@/hooks/useCompassHeading';
@@ -92,7 +92,8 @@ export default function QiblaScreen() {
             key={dir}
             x={c + tr * Math.cos(a)} y={c + tr * Math.sin(a) + 5}
             textAnchor="middle"
-            fontSize={cardinal ? 16 : 11}
+            fontSize={cardinal ? 16 : 12}
+            fontFamily={fontFamily.system}
             fontWeight={cardinal ? '700' : '500'}
             fill={dir === 'N' ? '#D0453A' : ink}
           >
@@ -203,6 +204,7 @@ export default function QiblaScreen() {
           style={styles.tipsHead}
           accessibilityRole="button"
           accessibilityState={{ expanded: tipsOpen }}
+          aria-expanded={tipsOpen}
           accessibilityLabel={needsCalibration ? 'Calibrate your compass. Show steps' : 'Tips for a reliable reading'}
           testID="qibla-tips"
         >

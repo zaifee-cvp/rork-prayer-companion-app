@@ -31,7 +31,7 @@ export default {
     tabBarInactive: '#6C6C6E',
     cardShadow: 'rgba(0,0,0,0.04)',
     // Accent colours for TEXT; each is at least 4.5:1 on this theme's backgrounds.
-    accentText: '#51786E',
+    accentText: '#47766C',
     goldText: '#856E45',
     dangerText: '#BD4D45',
     // Redesign tokens

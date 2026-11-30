@@ -644,7 +644,7 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 20, paddingBottom: 40 },
   title: { fontFamily: fontFamily.system, fontSize: 28, fontWeight: fw.bold, letterSpacing: -0.3, lineHeight: 34, marginBottom: 24, paddingTop: 8 },
   section: { borderRadius: 20, padding: 6, marginBottom: 16 },
-  sectionLabel: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.medium, letterSpacing: 0.8, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
+  sectionLabel: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium, letterSpacing: 0.6, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
   row: { flexDirection: 'row' as const, alignItems: 'center', paddingHorizontal: 14, paddingVertical: 13, gap: 12 },
   rowContent: { flex: 1 },
   rowText: { fontFamily: fontFamily.system, flex: 1, fontSize: 15, fontWeight: fw.regular, letterSpacing: -0.2 },

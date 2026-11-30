@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   currentLangChip: { flexDirection: 'row' as const, alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, marginTop: 6 },
   currentLangText: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium },
   searchBar: { flexDirection: 'row' as const, alignItems: 'center', borderRadius: 12, paddingHorizontal: 14, height: 42, gap: 10, marginBottom: 12 },
-  searchInput: { fontFamily: fontFamily.system, flex: 1, fontSize: 15, fontWeight: fw.regular, height: 42 },
+  searchInput: { fontFamily: fontFamily.system, flex: 1, fontSize: 16, fontWeight: fw.regular, height: 42 },
   tabs: { flexDirection: 'row' as const, marginBottom: 14, gap: 6 },
   tab: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10 },
   tabActive: {},

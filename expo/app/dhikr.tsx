@@ -247,7 +247,7 @@ export default function DhikrScreen() {
           <TouchableOpacity
             style={[
               styles.modeBtn,
-              { backgroundColor: mode === 'tasbih' ? Colors.primary : theme.surfaceSecondary },
+              { backgroundColor: mode === 'tasbih' ? Colors.primaryFill : theme.surfaceSecondary },
             ]}
             onPress={() => switchMode('tasbih')}
           >
@@ -258,7 +258,7 @@ export default function DhikrScreen() {
           <TouchableOpacity
             style={[
               styles.modeBtn,
-              { backgroundColor: mode === 'free' ? Colors.primary : theme.surfaceSecondary },
+              { backgroundColor: mode === 'free' ? Colors.primaryFill : theme.surfaceSecondary },
             ]}
             onPress={() => switchMode('free')}
           >
@@ -273,7 +273,7 @@ export default function DhikrScreen() {
             {!sequenceComplete ? (
               <>
                 <Text style={[styles.stepArabic, currentStep.arabic.length > 40 && styles.stepArabicLong, { color: theme.text }]}>{currentStep.arabic}</Text>
-                <Text style={[styles.stepTranslit, { color: ringColor }]}>{currentStep.transliteration}</Text>
+                <Text style={[styles.stepTranslit, { color: theme.accentText }]}>{currentStep.transliteration}</Text>
                 <Text style={[styles.stepMeaning, { color: theme.textSecondary }]}>{currentStep.meaning}</Text>
               </>
             ) : (
@@ -293,7 +293,7 @@ export default function DhikrScreen() {
                 key={p}
                 style={[
                   styles.presetBtn,
-                  { backgroundColor: freeTarget === p ? Colors.primary : theme.surfaceSecondary },
+                  { backgroundColor: freeTarget === p ? Colors.primaryFill : theme.surfaceSecondary },
                 ]}
                 onPress={() => { setFreeTarget(p); setCount(0); }}
               >
@@ -473,7 +473,7 @@ const styles = StyleSheet.create({
   overallBar: { height: 4, borderRadius: 2, width: '100%', marginBottom: 12, overflow: 'hidden' as const },
   overallFill: { height: '100%', borderRadius: 2 },
   stepDot: { width: 26, height: 26, borderRadius: 13, justifyContent: 'center', alignItems: 'center' },
-  stepDotNum: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.semibold },
+  stepDotNum: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.semibold },
   targetRow: { flexDirection: 'row' as const, alignItems: 'center', gap: 10, borderRadius: 20, paddingHorizontal: 20, paddingVertical: 14, width: '100%' },
   targetLabel: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium },
   hadithCard: { width: '100%', borderRadius: 20, padding: 20, marginTop: 16, marginBottom: 16 },
@@ -484,5 +484,5 @@ const styles = StyleSheet.create({
   hadithDivider: { height: StyleSheet.hairlineWidth, width: '100%', marginBottom: 14 },
   hadithNarrator: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium, marginBottom: 6 },
   hadithFull: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, fontStyle: 'italic' as const, lineHeight: 19, marginBottom: 8 },
-  hadithSource: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.regular },
+  hadithSource: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular },
 });

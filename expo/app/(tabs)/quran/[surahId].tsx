@@ -75,7 +75,7 @@ const TogglePill = React.memo(({ label, active, onPress, icon, isDark }: ToggleP
     activeOpacity={0.7}
     style={[
       styles.togglePill,
-      { backgroundColor: active ? Colors.primary : isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' },
+      { backgroundColor: active ? Colors.primaryFill : isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' },
     ]}
   >
     {icon}
@@ -316,7 +316,7 @@ export default function SurahScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { flexDirection: 'row' as const, alignItems: 'center', paddingBottom: 12, paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth },
-  backBtn: { width: 40 },
+  backBtn: { width: 44, height: 44, justifyContent: 'center' },
   headerCenter: { flex: 1, alignItems: 'center' },
   headerTitle: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.semibold, letterSpacing: -0.2 },
   headerSub: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular, marginTop: 2 },
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   translationBannerText: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular },
   toggleBar: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   togglePill: { flexDirection: 'row' as const, alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
-  togglePillText: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.medium },
+  togglePillText: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
   loadingText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, marginTop: 8 },
   errorText: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium },
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   ayahHeader: { flexDirection: 'row' as const, alignItems: 'center', marginBottom: 12, gap: 10 },
   ayahBadge: { width: 30, height: 30, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
   ayahDivider: { flex: 1, height: StyleSheet.hairlineWidth },
-  ayahNum: { fontFamily: fontFamily.system, fontSize: 11, fontWeight: fw.medium },
+  ayahNum: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.medium },
   arabicText: { textAlign: 'right' as const, fontWeight: fw.regular, marginBottom: 14, writingDirection: 'rtl' as const },
   translitBlock: { flexDirection: 'row' as const, marginBottom: 10 },
   translitAccent: { width: 2, borderRadius: 2, marginRight: 10 },

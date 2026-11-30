@@ -2,10 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect, Component, ErrorInfo } from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
-import { AppProvider } from "@/providers/AppProvider";
+import { AppProvider, useApp } from "@/providers/AppProvider";
 import { ReviewProvider } from "@/providers/ReviewProvider";
 import Colors from "@/constants/colors";
 
@@ -95,6 +95,23 @@ function RootLayoutNav() {
   );
 }
 
+/** Web preview only: the app is a phone app, so on a wide browser it is shown in a
+ * phone-width column instead of stretching edge to edge. Native builds are untouched. */
+function WebFrame({ children }: { children: React.ReactNode }) {
+  const { theme, isDark } = useApp();
+  if (Platform.OS !== 'web') return <>{children}</>;
+  return (
+    <View style={[frameStyles.outer, { backgroundColor: isDark ? '#111113' : '#E9E7E1' }]}>
+      <View style={[frameStyles.inner, { backgroundColor: theme.background }]}>{children}</View>
+    </View>
+  );
+}
+
+const frameStyles = StyleSheet.create({
+  outer: { flex: 1, alignItems: 'center' },
+  inner: { flex: 1, width: '100%', maxWidth: 480, overflow: 'hidden' },
+});
+
 export default function RootLayout() {
   useEffect(() => {
     SplashScreen.hideAsync();
@@ -107,7 +124,9 @@ export default function RootLayout() {
           <AppProvider>
             <ReviewProvider>
               <StatusBar style="auto" />
-              <RootLayoutNav />
+              <WebFrame>
+                <RootLayoutNav />
+              </WebFrame>
             </ReviewProvider>
           </AppProvider>
         </ErrorBoundary>

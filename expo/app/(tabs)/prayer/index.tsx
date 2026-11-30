@@ -118,6 +118,7 @@ export default function PrayerScreen() {
                       style={styles.bellBtn}
                       accessibilityRole="switch"
                       accessibilityState={{ checked: on }}
+                      aria-checked={on}
                       accessibilityLabel={`${PRAYER_DISPLAY_NAMES[name]} alert`}
                       testID={`alert-${name}`}
                     >
