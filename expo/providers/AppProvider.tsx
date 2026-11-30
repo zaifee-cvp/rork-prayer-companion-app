@@ -89,7 +89,10 @@ const DHIKR_HISTORY_KEY = '@prayer_companion_dhikr';
 const ENTITLEMENT_ID = 'premium';
 
 function getRCApiKey(): string | undefined {
-  if (__DEV__ || Platform.OS === 'web') {
+  // EXPO_PUBLIC_REVENUECAT_USE_TEST_STORE=true is set ONLY in the EAS "preview"
+  // environment, so internal test APKs simulate purchases through RevenueCat's
+  // Test Store without a Play/App Store account. Never set it for production.
+  if (__DEV__ || Platform.OS === 'web' || process.env.EXPO_PUBLIC_REVENUECAT_USE_TEST_STORE === 'true') {
     return process.env.EXPO_PUBLIC_REVENUECAT_TEST_API_KEY;
   }
   return Platform.select({
