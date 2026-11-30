@@ -202,7 +202,7 @@ export default function RadioScreen() {
       <Stack.Screen options={{ headerShown: false }} />
 
       <View style={[styles.header, { paddingTop: insets.top + 4 }]}>
-        <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
           <ChevronLeft size={22} color={theme.text} strokeWidth={1.8} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>Live Radio</Text>
@@ -217,7 +217,7 @@ export default function RadioScreen() {
               {
                 transform: [{ scale: pulseAnim }],
                 backgroundColor: radioState === 'playing'
-                  ? Colors.primary
+                  ? Colors.primaryFill
                   : radioState === 'error'
                   ? Colors.danger
                   : isDark ? '#2A2A2C' : '#FFFFFF',
@@ -229,6 +229,8 @@ export default function RadioScreen() {
               activeOpacity={0.8}
               disabled={radioState === 'loading'}
               style={styles.playerTouchable}
+              accessibilityRole="button"
+              accessibilityLabel={radioState === 'error' ? 'Retry radio' : radioState === 'playing' ? 'Pause radio' : 'Play radio'}
             >
               {radioState === 'loading' ? (
                 <ActivityIndicator size="large" color={isDark ? '#fff' : Colors.primary} />
@@ -250,7 +252,7 @@ export default function RadioScreen() {
                   style={[
                     styles.waveBar,
                     {
-                      backgroundColor: Colors.primary,
+                      backgroundColor: Colors.primaryFill,
                       transform: [{ scaleY: anim }],
                     },
                   ]}
@@ -262,7 +264,7 @@ export default function RadioScreen() {
           {radioState === 'playing' && (
             <View style={styles.liveIndicator}>
               <View style={styles.liveDot} />
-              <Text style={styles.liveText}>LIVE</Text>
+              <Text style={[styles.liveText, { color: theme.dangerText }]}>LIVE</Text>
             </View>
           )}
         </View>
@@ -279,10 +281,10 @@ export default function RadioScreen() {
 
         {radioState === 'error' ? (
           <View style={styles.errorSection}>
-            <Text style={[styles.errorText, { color: Colors.danger }]}>
+            <Text style={[styles.errorText, { color: theme.dangerText }]}>
               Stream unavailable, please try again
             </Text>
-            <TouchableOpacity style={[styles.actionBtn, { backgroundColor: Colors.primary }]} onPress={handleRetry} activeOpacity={0.7}>
+            <TouchableOpacity style={[styles.actionBtn, { backgroundColor: Colors.primaryFill }]} onPress={handleRetry} activeOpacity={0.7}>
               <Text style={styles.actionBtnText}>Try Again</Text>
             </TouchableOpacity>
           </View>
@@ -305,7 +307,7 @@ export default function RadioScreen() {
             ) : radioState === 'playing' ? (
               <>
                 <Volume2 size={16} color={Colors.danger} strokeWidth={1.8} />
-                <Text style={[styles.actionBtnText, { color: Colors.danger }]}>Stop Listening</Text>
+                <Text style={[styles.actionBtnText, { color: theme.dangerText }]}>Stop Listening</Text>
               </>
             ) : (
               <>
@@ -349,7 +351,7 @@ const styles = StyleSheet.create({
   waveBar: { width: 3, height: 28, borderRadius: 2 },
   liveIndicator: { flexDirection: 'row' as const, alignItems: 'center', gap: 6, marginTop: 16, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 10, backgroundColor: 'rgba(212,87,78,0.1)' },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.danger },
-  liveText: { fontFamily: fontFamily.system, fontSize: 10, fontWeight: fw.bold, color: Colors.danger, letterSpacing: 1.2 },
+  liveText: { fontFamily: fontFamily.system, fontSize: 10, fontWeight: fw.bold, letterSpacing: 1.2 },
   infoSection: { alignItems: 'center', gap: 8, marginBottom: 32 },
   stationName: { fontFamily: fontFamily.system, fontSize: 20, fontWeight: fw.semibold, letterSpacing: -0.3, textAlign: 'center' as const },
   stationDesc: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, textAlign: 'center' as const },

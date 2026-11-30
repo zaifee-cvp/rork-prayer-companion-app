@@ -6,7 +6,7 @@ import {
   StyleSheet,
   Animated,
 } from 'react-native';
-import { Star, X } from 'lucide-react-native';
+import { Star, X, Moon } from 'lucide-react-native';
 import { useApp } from '@/providers/AppProvider';
 import { useReview } from '@/providers/ReviewProvider';
 import Colors from '@/constants/colors';
@@ -69,7 +69,7 @@ export default function RamadanBanner() {
         activeOpacity={0.7}
         testID="ramadan-banner"
       >
-        <Text style={styles.emoji}>🌙</Text>
+        <Moon size={22} color={Colors.gold} strokeWidth={1.8} />
         <View style={styles.textWrap}>
           <Text style={[styles.title, { color: theme.text }]}>Ramadan Mubarak</Text>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
@@ -83,6 +83,8 @@ export default function RamadanBanner() {
         onPress={dismissRamadanBanner}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         testID="ramadan-banner-close"
+        accessibilityRole="button"
+        accessibilityLabel="Dismiss"
       >
         <X size={14} color={theme.textTertiary} strokeWidth={2} />
       </TouchableOpacity>
@@ -103,9 +105,6 @@ const styles = StyleSheet.create({
     padding: 14,
     paddingRight: 36,
     gap: 12,
-  },
-  emoji: {
-    fontSize: 22,
   },
   textWrap: {
     flex: 1,

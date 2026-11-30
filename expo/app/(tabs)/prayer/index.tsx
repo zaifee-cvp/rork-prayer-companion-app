@@ -95,7 +95,7 @@ export default function PrayerScreen() {
     const isToday = item.date.toDateString() === now.toDateString();
     return (
       <View style={[styles.monthRow, isToday && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.05)' }]}>
-        <Text style={[styles.monthDay, { color: isToday ? Colors.primary : theme.text }]} numberOfLines={1} adjustsFontSizeToFit>{item.day}</Text>
+        <Text style={[styles.monthDay, { color: isToday ? theme.accentText : theme.text }]} numberOfLines={1} adjustsFontSizeToFit>{item.day}</Text>
         {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerName[]).map((p) => (
           <Text key={p} style={[styles.monthTime, { color: theme.textSecondary }]} numberOfLines={1} adjustsFontSizeToFit>
             {formatTime(item.times[p], true)}
@@ -172,7 +172,7 @@ export default function PrayerScreen() {
                   </View>
                   <Text style={[
                     styles.prayerTime,
-                    { color: isPast ? theme.textTertiary : (isNext ? Colors.primary : theme.textSecondary) },
+                    { color: isPast ? theme.textTertiary : (isNext ? theme.accentText : theme.textSecondary) },
                     isNext && { fontWeight: '600' as const },
                   ]}>
                     {formatTime(prayerTimes[name], settings.use24hFormat)}
@@ -191,11 +191,11 @@ export default function PrayerScreen() {
             <View style={styles.monthlyHeader}>
               <Text style={[styles.sectionTitle, { color: theme.text }]}>Monthly Timetable</Text>
               <View style={styles.monthNav}>
-                <TouchableOpacity onPress={() => setMonthOffset((p) => p - 1)} hitSlop={12}>
+                <TouchableOpacity onPress={() => setMonthOffset((p) => p - 1)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Previous month">
                   <ChevronLeft size={18} color={Colors.primary} strokeWidth={1.8} />
                 </TouchableOpacity>
                 <Text style={[styles.monthLabel, { color: theme.text }]}>{monthName}</Text>
-                <TouchableOpacity onPress={() => setMonthOffset((p) => p + 1)} hitSlop={12}>
+                <TouchableOpacity onPress={() => setMonthOffset((p) => p + 1)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Next month">
                   <ChevronRight size={18} color={Colors.primary} strokeWidth={1.8} />
                 </TouchableOpacity>
               </View>

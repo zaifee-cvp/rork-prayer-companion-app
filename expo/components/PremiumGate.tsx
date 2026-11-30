@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   button: {
     flexDirection: 'row' as const,
     alignItems: 'center',
-    backgroundColor: '#6B9E91',
+    backgroundColor: Colors.primaryFill,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 14,

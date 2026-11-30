@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
 import { AppProvider } from "@/providers/AppProvider";
 import { ReviewProvider } from "@/providers/ReviewProvider";
+import Colors from "@/constants/colors";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -58,8 +59,8 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, ErrorBounda
 const ebStyles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32, backgroundColor: '#1A1A1C' },
   title: { fontSize: 22, fontWeight: '600', color: '#F0EFED', marginBottom: 12, letterSpacing: -0.3 },
-  message: { fontSize: 14, color: '#8E8E91', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
-  button: { backgroundColor: '#6B9E91', paddingHorizontal: 28, paddingVertical: 14, borderRadius: 12 },
+  message: { fontSize: 14, color: '#B5B5B8', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
+  button: { backgroundColor: Colors.primaryFill, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 12 },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '500' },
 });
 

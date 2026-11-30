@@ -158,7 +158,7 @@ export default function HomeScreen() {
           <Text style={[styles.heroName, { color: theme.text }]} numberOfLines={1} adjustsFontSizeToFit>
             {nextPrayer ? PRAYER_DISPLAY_NAMES[nextPrayer.name] : 'Rest well'}
           </Text>
-          <Text style={[styles.heroTime, { color: Colors.primary }]}>
+          <Text style={[styles.heroTime, { color: theme.accentText }]}>
             {nextPrayer ? formatTime(nextPrayer.time, settings.use24hFormat) : '—'}
           </Text>
 
@@ -217,7 +217,7 @@ export default function HomeScreen() {
                   <Text
                     style={[
                       styles.prayerRowTime,
-                      { color: isPast ? theme.textTertiary : (isNext ? Colors.primary : theme.textSecondary) },
+                      { color: isPast ? theme.textTertiary : (isNext ? theme.accentText : theme.textSecondary) },
                       isNext && { fontWeight: '600' as const },
                     ]}
                   >

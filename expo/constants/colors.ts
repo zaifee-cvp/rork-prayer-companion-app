@@ -4,6 +4,10 @@ const primaryDark = '#5A8B7E';
 const gold = '#C4A265';
 const goldLight = '#D4B880';
 const danger = '#D4574E';
+// Fill for buttons/chips that carry white text: white on it is 4.9:1 (WCAG AA).
+const primaryFill = '#51786E';
+// Text on gold fills (white on gold is only 2.4:1).
+const onGold = '#1A1A1C';
 
 export default {
   primary,
@@ -12,30 +16,39 @@ export default {
   gold,
   goldLight,
   danger,
+  primaryFill,
+  onGold,
   light: {
     background: '#F7F6F3',
     surface: '#FFFFFF',
     surfaceSecondary: '#EFEEE9',
     text: '#1A1A1C',
-    textSecondary: '#6B6B6E',
-    textTertiary: '#9A9A9D',
+    textSecondary: '#505053',
+    textTertiary: '#6C6C6E',
     border: '#E3E2DD',
     tint: primary,
     tabBar: '#FFFFFF',
-    tabBarInactive: '#9A9A9D',
+    tabBarInactive: '#6C6C6E',
     cardShadow: 'rgba(0,0,0,0.04)',
+    // Accent colours for TEXT; each is at least 4.5:1 on this theme's backgrounds.
+    accentText: '#51786E',
+    goldText: '#856E45',
+    dangerText: '#BD4D45',
   },
   dark: {
     background: '#1A1A1C',
     surface: '#2A2A2C',
     surfaceSecondary: '#333335',
     text: '#F0EFED',
-    textSecondary: '#8E8E91',
-    textTertiary: '#5A5A5D',
+    textSecondary: '#B5B5B8',
+    textTertiary: '#9B9B9D',
     border: '#3A3A3C',
     tint: primaryLight,
     tabBar: '#1A1A1C',
-    tabBarInactive: '#5A5A5D',
+    tabBarInactive: '#9B9B9D',
     cardShadow: 'rgba(0,0,0,0.3)',
+    accentText: primaryLight,
+    goldText: gold,
+    dangerText: '#E07068',
   },
 };

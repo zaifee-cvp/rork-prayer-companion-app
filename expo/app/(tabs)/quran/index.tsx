@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Search, Lock, Star, Globe, Check, Radio, ChevronRight } from 'lucide-react-native';
 import { useApp } from '@/providers/AppProvider';
+import EmptySearch from '@/components/EmptySearch';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import { surahs, SurahMeta, PREVIEW_SURAHS, juzData } from '@/constants/quran-data';
@@ -105,7 +106,7 @@ export default function QuranScreen() {
           testID={`surah-${item.number}`}
         >
           <View style={[styles.numberBadge, { backgroundColor: isDark ? 'rgba(107,158,145,0.1)' : 'rgba(107,158,145,0.06)' }]}>
-            <Text style={[styles.numberText, { color: Colors.primary }]} numberOfLines={1} adjustsFontSizeToFit>{item.number}</Text>
+            <Text style={[styles.numberText, { color: theme.accentText }]} numberOfLines={1} adjustsFontSizeToFit>{item.number}</Text>
           </View>
           <View style={styles.surahInfo}>
             <Text style={[styles.surahName, { color: theme.text }]}>{item.name}</Text>
@@ -114,7 +115,7 @@ export default function QuranScreen() {
             </Text>
           </View>
           <View style={styles.surahRight}>
-            <Text style={[styles.surahArabic, { color: accessible ? Colors.primary : theme.textTertiary }]}>
+            <Text style={[styles.surahArabic, { color: accessible ? theme.accentText : theme.textTertiary }]}>
               {item.nameArabic}
             </Text>
             {!accessible && (
@@ -143,7 +144,9 @@ export default function QuranScreen() {
           activeOpacity={0.7}
           testID={`translation-${item.id}`}
         >
-          <Text style={styles.translationFlag}>{item.flag}</Text>
+          <View style={[styles.translationFlag, { backgroundColor: isDark ? 'rgba(107,158,145,0.12)' : 'rgba(107,158,145,0.08)' }]}>
+            <Text style={[styles.translationCode, { color: theme.accentText }]}>{item.languageCode.toUpperCase()}</Text>
+          </View>
           <View style={styles.translationInfo}>
             <Text style={[styles.translationName, { color: theme.text }]} numberOfLines={1}>
               {item.name}
@@ -153,7 +156,7 @@ export default function QuranScreen() {
             </Text>
           </View>
           {isSelected && (
-            <View style={[styles.checkBadge, { backgroundColor: Colors.primary }]}>
+            <View style={[styles.checkBadge, { backgroundColor: Colors.primaryFill }]}>
               <Check size={13} color="#fff" strokeWidth={3} />
             </View>
           )}
@@ -187,8 +190,8 @@ export default function QuranScreen() {
           {activeTab !== 'translation' && (
             <View style={[styles.currentLangChip, { backgroundColor: isDark ? 'rgba(107,158,145,0.1)' : 'rgba(107,158,145,0.06)' }]}>
               <Globe size={12} color={Colors.primary} strokeWidth={1.8} />
-              <Text style={[styles.currentLangText, { color: Colors.primary }]}>
-                {currentTranslation.flag} {currentTranslation.language}
+              <Text style={[styles.currentLangText, { color: theme.accentText }]}>
+                {currentTranslation.language}
               </Text>
             </View>
           )}
@@ -216,12 +219,12 @@ export default function QuranScreen() {
               {tab === 'translation' ? (
                 <View style={styles.tabInner}>
                   <Globe size={13} color={activeTab === tab ? Colors.primary : theme.textSecondary} strokeWidth={1.8} />
-                  <Text style={[styles.tabText, { color: activeTab === tab ? Colors.primary : theme.textSecondary }]}>
+                  <Text style={[styles.tabText, { color: activeTab === tab ? theme.accentText : theme.textSecondary }]}>
                     Translation
                   </Text>
                 </View>
               ) : (
-                <Text style={[styles.tabText, { color: activeTab === tab ? Colors.primary : theme.textSecondary }]}>
+                <Text style={[styles.tabText, { color: activeTab === tab ? theme.accentText : theme.textSecondary }]}>
                   {tab === 'surah' ? 'Surahs' : 'Juz'}
                 </Text>
               )}
@@ -236,7 +239,7 @@ export default function QuranScreen() {
         activeOpacity={0.7}
         testID="live-radio-btn"
       >
-        <View style={[styles.radioIconBg, { backgroundColor: Colors.primary }]}>
+        <View style={[styles.radioIconBg, { backgroundColor: Colors.primaryFill }]}>
           <Radio size={14} color="#fff" strokeWidth={2} />
         </View>
         <View style={styles.radioButtonInfo}>
@@ -251,6 +254,7 @@ export default function QuranScreen() {
           data={filtered}
           renderItem={renderSurah}
           keyExtractor={(item) => String(item.number)}
+          ListEmptyComponent={search.trim() ? <EmptySearch query={search} noun="surah" hint="Try the English name, the meaning, or the surah number." /> : null}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={() => <View style={{ height: 6 }} />}
@@ -281,7 +285,7 @@ export default function QuranScreen() {
                   </Text>
                 </View>
                 {startSurah && (
-                  <Text style={[styles.juzArabic, { color: accessible ? Colors.gold : theme.textTertiary }]}>
+                  <Text style={[styles.juzArabic, { color: accessible ? theme.goldText : theme.textTertiary }]}>
                     {startSurah.nameArabic}
                   </Text>
                 )}
@@ -347,7 +351,8 @@ const styles = StyleSheet.create({
   juzStart: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular, marginTop: 3 },
   juzArabic: { fontFamily: fontFamily.system, fontSize: 18, fontWeight: fw.regular },
   translationRow: { flexDirection: 'row' as const, alignItems: 'center', borderRadius: 12, padding: 14, gap: 12, borderWidth: 1.5, borderColor: 'transparent' },
-  translationFlag: { fontSize: 22, width: 34, textAlign: 'center' as const },
+  translationFlag: { width: 34, height: 34, borderRadius: 10, alignItems: 'center' as const, justifyContent: 'center' as const },
+  translationCode: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.bold, letterSpacing: 0.5 },
   translationInfo: { flex: 1 },
   translationName: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium },
   translationAuthor: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular, marginTop: 2 },

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { View, Text, StyleSheet, Platform, Animated, Easing, TouchableOpacity, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, G, Text as SvgText } from 'react-native-svg';
-import { Navigation, MapPin, AlertCircle, RefreshCw } from 'lucide-react-native';
+import { Navigation, MapPin, AlertCircle, RefreshCw, Check } from 'lucide-react-native';
 import { Magnetometer, Accelerometer } from 'expo-sensors';
 import { useApp } from '@/providers/AppProvider';
 import Colors from '@/constants/colors';
@@ -241,7 +241,8 @@ export default function QiblaScreen() {
 
       {isPointingToQibla && (
         <View style={[styles.alignedBadge, { backgroundColor: isDark ? 'rgba(107,158,145,0.15)' : 'rgba(107,158,145,0.1)' }]}>
-          <Text style={[styles.alignedText, { color: Colors.primary }]}>Facing Qibla ✓</Text>
+          <Check size={16} color={theme.accentText} strokeWidth={2.2} />
+          <Text style={[styles.alignedText, { color: theme.accentText }]}>Facing Qibla</Text>
         </View>
       )}
 
@@ -263,7 +264,7 @@ export default function QiblaScreen() {
       {error && (
         <TouchableOpacity style={[styles.errorCard, { backgroundColor: isDark ? 'rgba(212,87,78,0.08)' : 'rgba(212,87,78,0.05)' }]} onPress={retry} activeOpacity={0.7}>
           <AlertCircle size={15} color="#D4574E" strokeWidth={1.8} />
-          <Text style={[styles.errorText, { color: '#D4574E' }]}>{error}</Text>
+          <Text style={[styles.errorText, { color: theme.dangerText }]}>{error}</Text>
           <RefreshCw size={14} color="#D4574E" strokeWidth={1.8} />
         </TouchableOpacity>
       )}
@@ -282,7 +283,7 @@ export default function QiblaScreen() {
               )}
             </Text>
           </View>
-          <TouchableOpacity onPress={retry} style={styles.retryButton} activeOpacity={0.7} testID="qibla-retry">
+          <TouchableOpacity onPress={retry} style={styles.retryButton} activeOpacity={0.7} testID="qibla-retry" hitSlop={8} accessibilityRole="button" accessibilityLabel="Recalibrate compass">
             <RefreshCw size={16} color={theme.textTertiary} strokeWidth={1.8} />
           </TouchableOpacity>
         </View>
@@ -312,7 +313,7 @@ const styles = StyleSheet.create({
   container: { paddingHorizontal: 24, alignItems: 'center' },
   title: { fontFamily: fontFamily.system, fontSize: 28, fontWeight: fw.bold, letterSpacing: -0.3, lineHeight: 34, alignSelf: 'flex-start', paddingTop: 8 },
   subtitle: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, marginTop: 4, marginBottom: 20, alignSelf: 'flex-start' },
-  alignedBadge: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, marginBottom: 12 },
+  alignedBadge: { flexDirection: 'row' as const, alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, marginBottom: 12 },
   alignedText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium },
   compassCard: { borderRadius: 14, padding: 24, marginBottom: 16, alignItems: 'center' },
   headingRow: { flexDirection: 'row' as const, alignItems: 'center', marginTop: 12, gap: 6 },

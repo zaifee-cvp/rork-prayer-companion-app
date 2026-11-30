@@ -209,13 +209,13 @@ export default function DhikrScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => router.back()} hitSlop={16}>
+        <TouchableOpacity onPress={() => router.back()} hitSlop={16} accessibilityRole="button" accessibilityLabel="Close">
           <View style={[styles.closeBg, { backgroundColor: theme.surfaceSecondary }]}>
             <X size={18} color={theme.textSecondary} strokeWidth={1.8} />
           </View>
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>Dhikr</Text>
-        <TouchableOpacity onPress={handleReset} hitSlop={16}>
+        <TouchableOpacity onPress={handleReset} hitSlop={16} accessibilityRole="button" accessibilityLabel="Reset counter">
           <View style={[styles.closeBg, { backgroundColor: theme.surfaceSecondary }]}>
             <RotateCcw size={16} color={theme.textSecondary} strokeWidth={1.8} />
           </View>
@@ -230,7 +230,7 @@ export default function DhikrScreen() {
         {settings.isPremium && dhikrStreak > 0 && (
           <View style={[styles.streakRow, { backgroundColor: isDark ? 'rgba(196,162,101,0.08)' : 'rgba(196,162,101,0.06)' }]}>
             <Flame size={14} color={Colors.gold} strokeWidth={1.8} />
-            <Text style={[styles.streakText, { color: Colors.gold }]}>
+            <Text style={[styles.streakText, { color: theme.goldText }]}>
               {dhikrStreak} day streak
             </Text>
           </View>
@@ -271,8 +271,8 @@ export default function DhikrScreen() {
               </>
             ) : (
               <>
-                <Text style={[styles.stepArabic, { color: Colors.gold }]}>ما شاء الله</Text>
-                <Text style={[styles.stepTranslit, { color: Colors.gold }]}>Sequence Complete!</Text>
+                <Text style={[styles.stepArabic, { color: theme.goldText }]}>ما شاء الله</Text>
+                <Text style={[styles.stepTranslit, { color: theme.goldText }]}>Sequence Complete!</Text>
                 <Text style={[styles.stepMeaning, { color: theme.textSecondary }]}>Dhikr completed</Text>
               </>
             )}
@@ -313,7 +313,7 @@ export default function DhikrScreen() {
               color={ringColor}
               bgColor={isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)'}
             >
-              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.countText, { color: isStepComplete || sequenceComplete ? Colors.gold : theme.text }]}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.countText, { color: isStepComplete || sequenceComplete ? theme.goldText : theme.text }]}>
                 {count}
               </Text>
               <Text style={[styles.counterTarget, { color: theme.textTertiary }]}>
@@ -338,7 +338,7 @@ export default function DhikrScreen() {
           <View style={[styles.stepsCard, { backgroundColor: theme.surface }]}>
             <Text style={[styles.stepsTitle, { color: theme.textTertiary }]}>Sequence Progress</Text>
             <View style={[styles.overallBar, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' }]}>
-              <View style={[styles.overallFill, { width: `${Math.min(100, overallProgress * 100)}%`, backgroundColor: sequenceComplete ? Colors.gold : Colors.primary }]} />
+              <View style={[styles.overallFill, { width: `${Math.min(100, overallProgress * 100)}%`, backgroundColor: sequenceComplete ? Colors.gold : Colors.primaryFill }]} />
             </View>
             {TASBIH_SEQUENCE.map((step, i) => {
               const isDone = i < stepIndex || sequenceComplete;
@@ -360,13 +360,13 @@ export default function DhikrScreen() {
                     )}
                   </View>
                   <View style={styles.stepRowText}>
-                    <Text style={[styles.stepRowArabic, { color: isCurrent ? theme.text : isDone ? Colors.gold : theme.textTertiary }]}>{step.arabic}</Text>
+                    <Text style={[styles.stepRowArabic, { color: isCurrent ? theme.text : isDone ? theme.goldText : theme.textTertiary }]}>{step.arabic}</Text>
                     <Text style={[styles.stepRowLabel, { color: isCurrent ? theme.textSecondary : theme.textTertiary }]}>
                       {step.transliteration} × {step.target}
                     </Text>
                   </View>
                   {isDone && (
-                    <Text style={[styles.doneLabel, { color: Colors.gold }]}>Done</Text>
+                    <Text style={[styles.doneLabel, { color: theme.goldText }]}>Done</Text>
                   )}
                   {isCurrent && (
                     <Text style={[styles.currentCount, { color: ringColor }]}>{count}/{step.target}</Text>
@@ -390,7 +390,7 @@ export default function DhikrScreen() {
           <View style={[styles.hadithCard, { backgroundColor: theme.surface }]}>
             <View style={styles.hadithHeader}>
               <BookOpen size={16} color={Colors.gold} strokeWidth={1.8} />
-              <Text style={[styles.hadithHeaderText, { color: Colors.gold }]}>Hadith</Text>
+              <Text style={[styles.hadithHeaderText, { color: theme.goldText }]}>Hadith</Text>
             </View>
             <Text style={[styles.hadithQuote, { color: theme.text }]}>
               The Prophet ﷺ said:

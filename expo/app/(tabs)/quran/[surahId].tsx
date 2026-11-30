@@ -115,7 +115,7 @@ const AyahCard = React.memo(({
     <View style={[styles.ayahCard, { backgroundColor: cardBg }]}>
       <View style={styles.ayahHeader}>
         <View style={[styles.ayahBadge, { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.05)' }]}>
-          <Text style={[styles.ayahNum, { color: Colors.primary }]}>{verse.verse_number}</Text>
+          <Text style={[styles.ayahNum, { color: theme.accentText }]}>{verse.verse_number}</Text>
         </View>
         <View style={[styles.ayahDivider, { backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)' }]} />
       </View>
@@ -253,7 +253,7 @@ export default function SurahScreen() {
           </Text>
           <TouchableOpacity
             onPress={() => router.push('/paywall' as any)}
-            style={{ marginTop: 16, backgroundColor: Colors.primary, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14 }}
+            style={{ marginTop: 16, backgroundColor: Colors.primaryFill, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 14 }}
             testID="surah-locked-upgrade"
           >
             <Text style={{ color: '#fff', fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.semibold }}>See Premium</Text>
@@ -267,7 +267,7 @@ export default function SurahScreen() {
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.header, { paddingTop: insets.top + 4, backgroundColor: theme.surface, borderBottomColor: theme.border }]}>
-        <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => router.back()} hitSlop={12} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
           <ChevronLeft size={22} color={Colors.primary} strokeWidth={1.8} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
@@ -298,7 +298,7 @@ export default function SurahScreen() {
         </View>
       ) : versesQuery.isError ? (
         <View style={styles.loadingContainer}>
-          <Text style={[styles.errorText, { color: Colors.danger }]}>Failed to load surah</Text>
+          <Text style={[styles.errorText, { color: theme.dangerText }]}>Failed to load surah</Text>
           <TouchableOpacity style={styles.retryBtn} onPress={() => { versesQuery.refetch(); }}>
             <Text style={styles.retryText}>Retry</Text>
           </TouchableOpacity>
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
   loadingText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, marginTop: 8 },
   errorText: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium },
-  retryBtn: { backgroundColor: Colors.primary, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 12 },
+  retryBtn: { backgroundColor: Colors.primaryFill, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 12 },
   retryText: { fontFamily: fontFamily.system, color: '#fff', fontWeight: fw.medium },
   scroll: { paddingHorizontal: 16, paddingTop: 16 },
   bismillah: { fontSize: 28, textAlign: 'center' as const, marginBottom: 24, lineHeight: 46, fontWeight: fw.regular },

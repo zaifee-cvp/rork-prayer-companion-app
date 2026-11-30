@@ -150,6 +150,8 @@ export default function PaywallScreen() {
         onPress={() => router.back()}
         hitSlop={16}
         testID="paywall-close"
+        accessibilityRole="button"
+        accessibilityLabel="Close"
       >
         <View style={[styles.closeBg, { backgroundColor: theme.surfaceSecondary }]}>
           <X size={18} color={theme.textSecondary} strokeWidth={1.8} />
@@ -213,7 +215,7 @@ export default function PaywallScreen() {
                 <View style={{ flexShrink: 1 }}>
                   <Text style={[styles.planName, { color: theme.text }]}>Yearly</Text>
                   {trial ? (
-                    <Text style={[styles.planTrial, { color: Colors.primary }]}>{trial} free trial</Text>
+                    <Text style={[styles.planTrial, { color: theme.accentText }]}>{trial} free trial</Text>
                   ) : (
                     <Text style={[styles.planSubtext, { color: theme.textTertiary }]}>Billed once a year</Text>
                   )}
@@ -242,7 +244,7 @@ export default function PaywallScreen() {
             <View style={styles.planContent}>
               <View style={styles.planLeft}>
                 <View style={[styles.radioOuter, selectedPlan === 'monthly' && { borderColor: Colors.primary }]}>
-                  {selectedPlan === 'monthly' && <View style={[styles.radioInner, { backgroundColor: Colors.primary }]} />}
+                  {selectedPlan === 'monthly' && <View style={[styles.radioInner, { backgroundColor: Colors.primaryFill }]} />}
                 </View>
                 <View style={{ flexShrink: 1 }}>
                   <Text style={[styles.planName, { color: theme.text }]}>Monthly</Text>
@@ -258,16 +260,16 @@ export default function PaywallScreen() {
         </View>
 
         <TouchableOpacity
-          style={[styles.purchaseBtn, { backgroundColor: selectedPlan === 'yearly' ? Colors.gold : Colors.primary }, isWorking && styles.purchaseBtnDisabled]}
+          style={[styles.purchaseBtn, { backgroundColor: selectedPlan === 'yearly' ? Colors.gold : Colors.primaryFill }, isWorking && styles.purchaseBtnDisabled]}
           onPress={handlePurchase}
           activeOpacity={0.85}
           disabled={isWorking || offeringsLoading || !selectedPackage}
           testID="paywall-purchase"
         >
           {isWorking || offeringsLoading ? (
-            <ActivityIndicator color="#fff" size="small" />
+            <ActivityIndicator color={selectedPlan === 'yearly' ? Colors.onGold : '#fff'} size="small" />
           ) : (
-            <Text style={styles.purchaseText}>
+            <Text style={[styles.purchaseText, selectedPlan === 'yearly' && { color: Colors.onGold }]}>
               {selectedPlan === 'yearly'
                 ? trial
                   ? `Start Free Trial — then ${yearlyPrice}/year`
@@ -278,7 +280,7 @@ export default function PaywallScreen() {
         </TouchableOpacity>
 
         {plansUnavailable && (
-          <Text style={[styles.trialNote, { color: Colors.danger }]}>
+          <Text style={[styles.trialNote, { color: theme.dangerText }]}>
             Plans could not be loaded. Check your connection and try again.
           </Text>
         )}
@@ -294,7 +296,7 @@ export default function PaywallScreen() {
           <View style={styles.comparisonHeader}>
             <Text style={[styles.compHeaderLabel, { color: theme.textTertiary }]}></Text>
             <Text style={[styles.compHeaderValue, { color: theme.textTertiary }]}>FREE</Text>
-            <Text style={[styles.compHeaderValue, { color: Colors.gold }]}>PRO</Text>
+            <Text style={[styles.compHeaderValue, { color: theme.goldText }]}>PRO</Text>
           </View>
           {COMPARISON.map((feat, idx) => (
             <View key={idx} style={[styles.compRow, { borderBottomColor: theme.border }]}>
@@ -311,7 +313,7 @@ export default function PaywallScreen() {
 
         <TouchableOpacity style={styles.restoreBtn} onPress={handleRestore} disabled={isWorking} testID="paywall-restore">
           <RotateCcw size={13} color={Colors.primary} strokeWidth={1.8} />
-          <Text style={[styles.restoreText, { color: Colors.primary }]}>Restore Purchase</Text>
+          <Text style={[styles.restoreText, { color: theme.accentText }]}>Restore Purchase</Text>
         </TouchableOpacity>
 
         <Text style={[styles.legalText, { color: theme.textTertiary }]}>
@@ -360,10 +362,10 @@ const styles = StyleSheet.create({
   planCard: { width: '100%', borderRadius: 14, overflow: 'hidden' },
   planBadge: { position: 'absolute' as const, top: -1, right: 12, zIndex: 1 },
   badgeBg: { paddingHorizontal: 10, paddingVertical: 4, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
-  badgeText: { fontFamily: fontFamily.system, color: '#fff', fontSize: 9, fontWeight: fw.bold, letterSpacing: 0.8 },
+  badgeText: { fontFamily: fontFamily.system, color: Colors.onGold, fontSize: 9, fontWeight: fw.bold, letterSpacing: 0.8 },
   planContent: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'space-between', padding: 20 },
   planLeft: { flexDirection: 'row' as const, alignItems: 'center', gap: 12, flexShrink: 1, marginRight: 12 },
-  radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#9A9A9D', justifyContent: 'center', alignItems: 'center' },
+  radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#7A7A7D', justifyContent: 'center', alignItems: 'center' },
   radioInner: { width: 10, height: 10, borderRadius: 5 },
   planName: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.semibold },
   planTrial: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular, marginTop: 2 },

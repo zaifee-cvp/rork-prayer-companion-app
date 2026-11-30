@@ -93,7 +93,7 @@ export default function PreReviewModal() {
           </Text>
 
           <TouchableOpacity
-            style={[styles.positiveBtn, { backgroundColor: Colors.primary }]}
+            style={[styles.positiveBtn, { backgroundColor: Colors.primaryFill }]}
             onPress={handlePositive}
             activeOpacity={0.8}
             testID="review-positive"

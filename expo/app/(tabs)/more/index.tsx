@@ -44,6 +44,7 @@ import Constants from 'expo-constants';
 import { FileText, AlarmClock, Mail } from 'lucide-react-native';
 import { openExactAlarmSettings, isAndroid14OrLater } from '@/utils/notifications';
 import { useApp } from '@/providers/AppProvider';
+import EmptySearch from '@/components/EmptySearch';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import cities from '@/constants/cities';
@@ -226,6 +227,7 @@ export default function MoreScreen() {
               <View style={styles.adjustControls}>
                 <TouchableOpacity
                   style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                  hitSlop={7}
                   onPress={() => {
                     const adj = { ...settings.adjustments };
                     adj[name] = (adj[name] || 0) - 1;
@@ -239,6 +241,7 @@ export default function MoreScreen() {
                 </Text>
                 <TouchableOpacity
                   style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                  hitSlop={7}
                   onPress={() => {
                     const adj = { ...settings.adjustments };
                     adj[name] = (adj[name] || 0) + 1;
@@ -334,7 +337,7 @@ export default function MoreScreen() {
                 ) : (
                   <Play size={18} color={Colors.primary} strokeWidth={1.8} />
                 )}
-                <Text style={[styles.rowText, { color: azanPlaying ? Colors.danger : theme.text }]}>
+                <Text style={[styles.rowText, { color: azanPlaying ? theme.dangerText : theme.text }]}>
                   {azanPlaying ? 'Stop Preview' : 'Preview Azan'}
                 </Text>
               </TouchableOpacity>
@@ -359,11 +362,13 @@ export default function MoreScreen() {
             <View style={styles.adjustRow}>
               <Text style={[styles.adjustLabel, { color: theme.text }]}>Minutes Before</Text>
               <View style={styles.adjustControls}>
-                <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]} onPress={() => updateSettings({ reminderMinutesBefore: Math.max(5, settings.reminderMinutesBefore - 5) })}>
+                <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                  hitSlop={7} onPress={() => updateSettings({ reminderMinutesBefore: Math.max(5, settings.reminderMinutesBefore - 5) })}>
                   <Text style={[styles.adjustBtnText, { color: theme.text }]}>−</Text>
                 </TouchableOpacity>
                 <Text style={[styles.adjustValue, { color: theme.text }]}>{settings.reminderMinutesBefore}</Text>
-                <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]} onPress={() => updateSettings({ reminderMinutesBefore: Math.min(60, settings.reminderMinutesBefore + 5) })}>
+                <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                  hitSlop={7} onPress={() => updateSettings({ reminderMinutesBefore: Math.min(60, settings.reminderMinutesBefore + 5) })}>
                   <Text style={[styles.adjustBtnText, { color: theme.text }]}>+</Text>
                 </TouchableOpacity>
               </View>
@@ -392,7 +397,7 @@ export default function MoreScreen() {
                 { key: 'light', icon: <Sun size={13} color={settings.themeMode === 'light' ? '#fff' : theme.textSecondary} strokeWidth={1.8} /> },
                 { key: 'dark', icon: <Moon size={13} color={settings.themeMode === 'dark' ? '#fff' : theme.textSecondary} strokeWidth={1.8} /> },
               ] as const).map(({ key, icon }) => (
-                <TouchableOpacity key={key} style={[styles.segBtn, settings.themeMode === key && styles.segBtnActive]} onPress={() => updateSettings({ themeMode: key as any })}>
+                <TouchableOpacity key={key} style={[styles.segBtn, settings.themeMode === key && styles.segBtnActive]} onPress={() => updateSettings({ themeMode: key as any })} accessibilityRole="button" accessibilityLabel={`${key === 'system' ? 'System' : key === 'dark' ? 'Dark' : 'Light'} theme`} accessibilityState={{ selected: settings.themeMode === key }}>
                   {icon}
                 </TouchableOpacity>
               ))}
@@ -443,11 +448,13 @@ export default function MoreScreen() {
           <View style={styles.adjustRow}>
             <Text style={[styles.adjustLabel, { color: theme.text }]}>Arabic Size</Text>
             <View style={styles.adjustControls}>
-              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]} onPress={() => updateSettings({ arabicFontSize: Math.max(16, settings.arabicFontSize - 2) })}>
+              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                  hitSlop={7} onPress={() => updateSettings({ arabicFontSize: Math.max(16, settings.arabicFontSize - 2) })}>
                 <Text style={[styles.adjustBtnText, { color: theme.text }]}>−</Text>
               </TouchableOpacity>
               <Text style={[styles.adjustValue, { color: theme.text }]}>{settings.arabicFontSize}</Text>
-              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]} onPress={() => updateSettings({ arabicFontSize: Math.min(40, settings.arabicFontSize + 2) })}>
+              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                  hitSlop={7} onPress={() => updateSettings({ arabicFontSize: Math.min(40, settings.arabicFontSize + 2) })}>
                 <Text style={[styles.adjustBtnText, { color: theme.text }]}>+</Text>
               </TouchableOpacity>
             </View>
@@ -455,11 +462,13 @@ export default function MoreScreen() {
           <View style={styles.adjustRow}>
             <Text style={[styles.adjustLabel, { color: theme.text }]}>Transliteration Size</Text>
             <View style={styles.adjustControls}>
-              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]} onPress={() => updateSettings({ transliterationFontSize: Math.max(11, settings.transliterationFontSize - 1) })}>
+              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                  hitSlop={7} onPress={() => updateSettings({ transliterationFontSize: Math.max(11, settings.transliterationFontSize - 1) })}>
                 <Text style={[styles.adjustBtnText, { color: theme.text }]}>−</Text>
               </TouchableOpacity>
               <Text style={[styles.adjustValue, { color: theme.text }]}>{settings.transliterationFontSize}</Text>
-              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]} onPress={() => updateSettings({ transliterationFontSize: Math.min(24, settings.transliterationFontSize + 1) })}>
+              <TouchableOpacity style={[styles.adjustBtn, { backgroundColor: theme.surfaceSecondary }]}
+                  hitSlop={7} onPress={() => updateSettings({ transliterationFontSize: Math.min(24, settings.transliterationFontSize + 1) })}>
                 <Text style={[styles.adjustBtnText, { color: theme.text }]}>+</Text>
               </TouchableOpacity>
             </View>
@@ -508,7 +517,7 @@ export default function MoreScreen() {
           <View style={[styles.modalHeader, { borderBottomColor: theme.border }]}>
             <Text style={[styles.modalTitle, { color: theme.text }]}>Select City</Text>
             <TouchableOpacity onPress={() => { setActiveModal(null); setCitySearch(''); }}>
-              <Text style={[styles.modalDone, { color: Colors.primary }]}>Done</Text>
+              <Text style={[styles.modalDone, { color: theme.accentText }]}>Done</Text>
             </TouchableOpacity>
           </View>
           <View style={[styles.modalSearch, { backgroundColor: theme.surfaceSecondary }]}>
@@ -517,6 +526,7 @@ export default function MoreScreen() {
           <FlatList
             data={filteredCities}
             keyExtractor={(_, i) => String(i)}
+            ListEmptyComponent={citySearch.trim() ? <EmptySearch query={citySearch} noun="city" hint="Only listed cities are available. Choose the nearest city in your time zone." /> : null}
             renderItem={({ item }) => {
               const realIdx = cities.indexOf(item);
               const selected = realIdx === settings.selectedCityIndex;
@@ -537,7 +547,7 @@ export default function MoreScreen() {
           <View style={[styles.modalHeader, { borderBottomColor: theme.border }]}>
             <Text style={[styles.modalTitle, { color: theme.text }]}>Calculation Method</Text>
             <TouchableOpacity onPress={() => setActiveModal(null)}>
-              <Text style={[styles.modalDone, { color: Colors.primary }]}>Done</Text>
+              <Text style={[styles.modalDone, { color: theme.accentText }]}>Done</Text>
             </TouchableOpacity>
           </View>
           <ScrollView>
@@ -564,7 +574,7 @@ export default function MoreScreen() {
           <View style={[styles.modalHeader, { borderBottomColor: theme.border }]}>
             <Text style={[styles.modalTitle, { color: theme.text }]}>Azan Sound</Text>
             <TouchableOpacity onPress={() => setActiveModal(null)}>
-              <Text style={[styles.modalDone, { color: Colors.primary }]}>Done</Text>
+              <Text style={[styles.modalDone, { color: theme.accentText }]}>Done</Text>
             </TouchableOpacity>
           </View>
           <ScrollView>
@@ -616,7 +626,7 @@ export default function MoreScreen() {
           <View style={[styles.modalHeader, { borderBottomColor: theme.border }]}>
             <Text style={[styles.modalTitle, { color: theme.text }]}>Time Zone</Text>
             <TouchableOpacity onPress={() => setActiveModal(null)}>
-              <Text style={[styles.modalDone, { color: Colors.primary }]}>Done</Text>
+              <Text style={[styles.modalDone, { color: theme.accentText }]}>Done</Text>
             </TouchableOpacity>
           </View>
           <ScrollView>
@@ -649,7 +659,7 @@ const styles = StyleSheet.create({
   noteText: { fontFamily: fontFamily.system, fontSize: 12, fontWeight: fw.regular, paddingHorizontal: 14, paddingBottom: 12, lineHeight: 16 },
   segmented: { flexDirection: 'row' as const, gap: 4 },
   segBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 8, backgroundColor: 'rgba(107,158,145,0.06)' },
-  segBtnActive: { backgroundColor: Colors.primary },
+  segBtnActive: { backgroundColor: Colors.primaryFill },
   segText: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.medium },
   adjustRow: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10 },
   adjustLabel: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular },

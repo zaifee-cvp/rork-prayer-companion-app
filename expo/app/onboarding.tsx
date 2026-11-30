@@ -20,6 +20,7 @@ import {
 } from 'lucide-react-native';
 import { Image } from 'react-native';
 import { useApp } from '@/providers/AppProvider';
+import EmptySearch from '@/components/EmptySearch';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import cities from '@/constants/cities';
@@ -113,6 +114,7 @@ export default function OnboardingScreen() {
               <FlatList
                 data={filteredCities.slice(0, 20)}
                 keyExtractor={(_, i) => String(i)}
+                ListEmptyComponent={citySearch.trim() ? <EmptySearch query={citySearch} noun="city" hint="Only listed cities are available. Choose the nearest city in your time zone." /> : null}
                 style={styles.listContainer}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => {
@@ -227,7 +229,7 @@ export default function OnboardingScreen() {
             </TouchableOpacity>
           )}
           <TouchableOpacity
-            style={[styles.nextBtn, { backgroundColor: Colors.primary }]}
+            style={[styles.nextBtn, { backgroundColor: Colors.primaryFill }]}
             onPress={handleNext}
             activeOpacity={0.8}
           >
@@ -246,7 +248,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   container: { flex: 1, paddingHorizontal: 24 },
   progressBar: { height: 3, borderRadius: 2, marginBottom: 24 },
-  progressFill: { height: 3, backgroundColor: Colors.primary, borderRadius: 2 },
+  progressFill: { height: 3, backgroundColor: Colors.primaryFill, borderRadius: 2 },
   content: { flex: 1 },
   welcomeStep: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 80 },
   welcomeIcon: { width: 88, height: 88, borderRadius: 24, justifyContent: 'center', alignItems: 'center', marginBottom: 32 },
@@ -266,7 +268,7 @@ const styles = StyleSheet.create({
   choiceCards: { width: '100%', gap: 12, marginTop: 24 },
   choiceCard: { borderRadius: 14, padding: 20, borderWidth: 1.5 },
   choiceCardSelected: { borderColor: Colors.primary },
-  choiceCheck: { position: 'absolute' as const, top: 12, right: 12, width: 26, height: 26, borderRadius: 13, backgroundColor: Colors.primary, justifyContent: 'center', alignItems: 'center' },
+  choiceCheck: { position: 'absolute' as const, top: 12, right: 12, width: 26, height: 26, borderRadius: 13, backgroundColor: Colors.primaryFill, justifyContent: 'center', alignItems: 'center' },
   choiceTitle: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.medium },
   choiceDesc: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.regular, marginTop: 6 },
   notifCard: { width: '100%', borderRadius: 14, padding: 24, alignItems: 'center', gap: 16, marginTop: 24 },
