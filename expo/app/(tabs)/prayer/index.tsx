@@ -186,7 +186,11 @@ export default function PrayerScreen() {
           })}
         </View>
 
-        <PremiumGate locked={!settings.isPremium}>
+        <PremiumGate
+          locked={!settings.isPremium}
+          message="Unlock the monthly timetable"
+          description="Every day's prayer times for the whole month, at a glance."
+        >
           <View style={[styles.monthlySection, { backgroundColor: theme.surface }]}>
             <View style={styles.monthlyHeader}>
               <Text style={[styles.sectionTitle, { color: theme.text }]}>Monthly Timetable</Text>
@@ -208,7 +212,9 @@ export default function PrayerScreen() {
               ))}
             </View>
             <FlatList
-              data={monthlyData.rows}
+              // Locked: a short teaser only, so the overlay sits on a compact card
+              // and the full month isn't readable through it.
+              data={settings.isPremium ? monthlyData.rows : monthlyData.rows.slice(0, 3)}
               renderItem={renderMonthlyRow}
               keyExtractor={(item) => String(item.day)}
               scrollEnabled={false}

@@ -11,10 +11,12 @@ interface PremiumGateProps {
   children: React.ReactNode;
   locked?: boolean;
   message?: string;
+  /** Optional line above the button saying what Premium unlocks here. */
+  description?: string;
   style?: object;
 }
 
-export default function PremiumGate({ children, locked, message = 'Upgrade to Premium', style }: PremiumGateProps) {
+export default function PremiumGate({ children, locked, message = 'Upgrade to Premium', description, style }: PremiumGateProps) {
   const { settings, isDark, theme } = useApp();
   const router = useRouter();
   const isLocked = locked !== undefined ? locked : !settings.isPremium;
@@ -22,17 +24,23 @@ export default function PremiumGate({ children, locked, message = 'Upgrade to Pr
   if (!isLocked) return <>{children}</>;
 
   const button = (
-    <TouchableOpacity
-      style={styles.button}
-      onPress={() => router.push('/paywall' as any)}
-      activeOpacity={0.7}
-      testID="premium-gate-button"
-    >
-      <Lock size={18} color="#fff" />
-      <Text style={styles.buttonText} numberOfLines={1} adjustsFontSizeToFit>
-        {message}
-      </Text>
-    </TouchableOpacity>
+    <View style={styles.inner}>
+      {description ? (
+        <Text style={[styles.description, { color: theme.text }]}>{description}</Text>
+      ) : null}
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => router.push('/paywall' as any)}
+        activeOpacity={0.7}
+        testID="premium-gate-button"
+        accessibilityRole="button"
+      >
+        <Lock size={18} color="#fff" />
+        <Text style={styles.buttonText} numberOfLines={1} adjustsFontSizeToFit>
+          {message}
+        </Text>
+      </TouchableOpacity>
+    </View>
   );
 
   return (
@@ -56,6 +64,15 @@ const styles = StyleSheet.create({
     position: 'relative' as const,
     overflow: 'hidden',
     borderRadius: 14,
+  },
+  inner: { alignItems: 'center', paddingHorizontal: 24, maxWidth: '100%' },
+  description: {
+    fontFamily: fontFamily.system,
+    fontSize: 14,
+    fontWeight: fw.medium,
+    textAlign: 'center' as const,
+    marginBottom: 14,
+    lineHeight: 20,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
