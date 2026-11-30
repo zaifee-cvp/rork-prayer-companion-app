@@ -105,7 +105,7 @@ export default function QuranScreen() {
           testID={`surah-${item.number}`}
         >
           <View style={[styles.numberBadge, { backgroundColor: isDark ? 'rgba(107,158,145,0.1)' : 'rgba(107,158,145,0.06)' }]}>
-            <Text style={[styles.numberText, { color: Colors.primary }]}>{item.number}</Text>
+            <Text style={[styles.numberText, { color: Colors.primary }]} numberOfLines={1} adjustsFontSizeToFit>{item.number}</Text>
           </View>
           <View style={styles.surahInfo}>
             <Text style={[styles.surahName, { color: theme.text }]}>{item.name}</Text>

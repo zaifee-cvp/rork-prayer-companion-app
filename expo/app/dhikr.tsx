@@ -313,7 +313,7 @@ export default function DhikrScreen() {
               color={ringColor}
               bgColor={isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)'}
             >
-              <Text style={[styles.countText, { color: isStepComplete || sequenceComplete ? Colors.gold : theme.text }]}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.countText, { color: isStepComplete || sequenceComplete ? Colors.gold : theme.text }]}>
                 {count}
               </Text>
               <Text style={[styles.counterTarget, { color: theme.textTertiary }]}>
@@ -440,14 +440,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   streakText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium },
-  modeToggle: { flexDirection: 'row' as const, gap: 8, marginBottom: 24 },
+  modeToggle: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'center', gap: 8, marginBottom: 24 },
   modeBtn: { paddingHorizontal: 22, paddingVertical: 9, borderRadius: 12 },
   modeBtnText: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium },
   stepInfo: { alignItems: 'center', marginBottom: 24 },
   stepArabic: { fontFamily: fontFamily.system, fontSize: 30, fontWeight: fw.bold, textAlign: 'center' as const, marginBottom: 6 },
   stepTranslit: { fontFamily: fontFamily.system, fontSize: 17, fontWeight: fw.medium, marginBottom: 4 },
   stepMeaning: { fontFamily: fontFamily.system, fontSize: 13, fontWeight: fw.regular, fontStyle: 'italic' as const },
-  presets: { flexDirection: 'row' as const, gap: 10, marginBottom: 28 },
+  presets: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, justifyContent: 'center', gap: 10, marginBottom: 28 },
   presetBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 12 },
   presetText: { fontFamily: fontFamily.system, fontSize: 15, fontWeight: fw.medium },
   tapArea: { marginBottom: 16 },

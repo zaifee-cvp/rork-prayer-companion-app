@@ -95,9 +95,9 @@ export default function PrayerScreen() {
     const isToday = item.date.toDateString() === now.toDateString();
     return (
       <View style={[styles.monthRow, isToday && { backgroundColor: isDark ? 'rgba(107,158,145,0.08)' : 'rgba(107,158,145,0.05)' }]}>
-        <Text style={[styles.monthDay, { color: isToday ? Colors.primary : theme.text }]}>{item.day}</Text>
+        <Text style={[styles.monthDay, { color: isToday ? Colors.primary : theme.text }]} numberOfLines={1} adjustsFontSizeToFit>{item.day}</Text>
         {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerName[]).map((p) => (
-          <Text key={p} style={[styles.monthTime, { color: theme.textSecondary }]}>
+          <Text key={p} style={[styles.monthTime, { color: theme.textSecondary }]} numberOfLines={1} adjustsFontSizeToFit>
             {formatTime(item.times[p], true)}
           </Text>
         ))}
@@ -120,7 +120,7 @@ export default function PrayerScreen() {
           <View style={styles.heroRow}>
             <View style={styles.heroInfo}>
               <Text style={[styles.heroLabel, { color: theme.textTertiary }]}>Next Prayer</Text>
-              <Text style={[styles.heroName, { color: theme.text }]}>
+              <Text style={[styles.heroName, { color: theme.text }]} numberOfLines={1} adjustsFontSizeToFit>
                 {nextPrayer ? PRAYER_DISPLAY_NAMES[nextPrayer.name] : 'Done for today'}
               </Text>
               {timeUntil && (
@@ -137,7 +137,7 @@ export default function PrayerScreen() {
               color={nextPrayer ? PRAYER_COLORS[nextPrayer.name] || Colors.primary : Colors.primary}
               bgColor={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'}
             >
-              <Text style={[styles.heroTime, { color: theme.textSecondary }]}>
+              <Text style={[styles.heroTime, { color: theme.textSecondary }]} numberOfLines={1} adjustsFontSizeToFit>
                 {nextPrayer ? formatTime(nextPrayer.time, settings.use24hFormat) : '—'}
               </Text>
             </CountdownRing>
@@ -202,9 +202,9 @@ export default function PrayerScreen() {
             </View>
 
             <View style={[styles.monthHeaderRow, { borderBottomColor: theme.border }]}>
-              <Text style={[styles.monthHeaderCell, styles.dayCell, { color: theme.textTertiary }]}>Day</Text>
+              <Text style={[styles.monthHeaderCell, styles.dayCell, { color: theme.textTertiary }]} numberOfLines={1} adjustsFontSizeToFit>Day</Text>
               {(['Fajr', 'Dhuhr', 'Asr', 'Magh', 'Isha']).map((n) => (
-                <Text key={n} style={[styles.monthHeaderCell, { color: theme.textTertiary }]}>{n}</Text>
+                <Text key={n} style={[styles.monthHeaderCell, { color: theme.textTertiary }]} numberOfLines={1} adjustsFontSizeToFit>{n}</Text>
               ))}
             </View>
             <FlatList
@@ -265,8 +265,8 @@ const styles = StyleSheet.create({
     minHeight: 200,
   },
   monthlyHeader: { marginBottom: 12 },
-  monthNav: { flexDirection: 'row' as const, alignItems: 'center', gap: 16, marginTop: 8 },
-  monthLabel: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium, minWidth: 140, textAlign: 'center' as const },
+  monthNav: { flexDirection: 'row' as const, alignItems: 'center', gap: 16, marginTop: 8, flexShrink: 1 },
+  monthLabel: { fontFamily: fontFamily.system, fontSize: 14, fontWeight: fw.medium, minWidth: 140, flexShrink: 1, textAlign: 'center' as const },
   monthHeaderRow: {
     flexDirection: 'row' as const,
     paddingVertical: 8,

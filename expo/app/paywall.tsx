@@ -210,7 +210,7 @@ export default function PaywallScreen() {
                 <View style={[styles.radioOuter, selectedPlan === 'yearly' && { borderColor: Colors.gold }]}>
                   {selectedPlan === 'yearly' && <View style={[styles.radioInner, { backgroundColor: Colors.gold }]} />}
                 </View>
-                <View>
+                <View style={{ flexShrink: 1 }}>
                   <Text style={[styles.planName, { color: theme.text }]}>Yearly</Text>
                   {trial ? (
                     <Text style={[styles.planTrial, { color: Colors.primary }]}>{trial} free trial</Text>
@@ -244,7 +244,7 @@ export default function PaywallScreen() {
                 <View style={[styles.radioOuter, selectedPlan === 'monthly' && { borderColor: Colors.primary }]}>
                   {selectedPlan === 'monthly' && <View style={[styles.radioInner, { backgroundColor: Colors.primary }]} />}
                 </View>
-                <View>
+                <View style={{ flexShrink: 1 }}>
                   <Text style={[styles.planName, { color: theme.text }]}>Monthly</Text>
                   <Text style={[styles.planSubtext, { color: theme.textTertiary }]}>No commitment</Text>
                 </View>
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   badgeBg: { paddingHorizontal: 10, paddingVertical: 4, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
   badgeText: { fontFamily: fontFamily.system, color: '#fff', fontSize: 9, fontWeight: fw.bold, letterSpacing: 0.8 },
   planContent: { flexDirection: 'row' as const, alignItems: 'center', justifyContent: 'space-between', padding: 20 },
-  planLeft: { flexDirection: 'row' as const, alignItems: 'center', gap: 12 },
+  planLeft: { flexDirection: 'row' as const, alignItems: 'center', gap: 12, flexShrink: 1, marginRight: 12 },
   radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#9A9A9D', justifyContent: 'center', alignItems: 'center' },
   radioInner: { width: 10, height: 10, borderRadius: 5 },
   planName: { fontFamily: fontFamily.system, fontSize: 16, fontWeight: fw.semibold },

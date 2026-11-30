@@ -151,7 +151,7 @@ export default function HomeScreen() {
           <Text style={[styles.heroLabel, { color: theme.textSecondary }]}>
             {nextPrayer ? 'Next Prayer' : 'All prayers done'}
           </Text>
-          <Text style={[styles.heroName, { color: theme.text }]}>
+          <Text style={[styles.heroName, { color: theme.text }]} numberOfLines={1} adjustsFontSizeToFit>
             {nextPrayer ? PRAYER_DISPLAY_NAMES[nextPrayer.name] : 'Rest well'}
           </Text>
           <Text style={[styles.heroTime, { color: Colors.primary }]}>
@@ -167,7 +167,7 @@ export default function HomeScreen() {
                 color={nextPrayer ? PRAYER_ACCENT[nextPrayer.name] || Colors.primary : Colors.primary}
                 bgColor={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'}
               >
-                <Text style={[styles.countdownMini, { color: theme.textSecondary }]}>
+                <Text style={[styles.countdownMini, { color: theme.textSecondary }]} numberOfLines={1} adjustsFontSizeToFit>
                   {String(timeUntil.hours).padStart(2, '0')}:{String(timeUntil.minutes).padStart(2, '0')}
                 </Text>
               </CountdownRing>
