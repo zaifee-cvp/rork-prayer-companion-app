@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback, useRef } from 'react';
+import React, { useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -155,6 +155,12 @@ export default function SurahScreen() {
   // Premium surahs must be gated here too, not only in the list: deep links
   // (prayercompanion://quran/2) and the Juz tab land on this screen directly.
   const locked = !settingsLoading && !settings.isPremium && !PREVIEW_SURAHS.includes(surah.number);
+
+  // Remember this surah for "Continue Reading" on Home (only ones the user can open).
+  useEffect(() => {
+    if (settingsLoading || locked) return;
+    if (settings.lastReadSurah !== surah.number) updateSettings({ lastReadSurah: surah.number });
+  }, [settingsLoading, locked, surah.number, settings.lastReadSurah, updateSettings]);
 
   const { showTransliteration, showArabic, showTranslation, transliterationFontSize, arabicFontSize } = settings;
 

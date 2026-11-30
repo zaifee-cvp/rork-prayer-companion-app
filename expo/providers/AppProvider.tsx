@@ -53,6 +53,8 @@ export interface AppSettings {
   autoPlayNextAyah: boolean;
   azanSoundId: string;
   azanPlaybackEnabled: boolean;
+  /** Last surah the user opened, for "Continue Reading" on Home. */
+  lastReadSurah: number | null;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -82,6 +84,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   autoPlayNextAyah: false,
   azanSoundId: DEFAULT_AZAN_SOUND_ID,
   azanPlaybackEnabled: false,
+  lastReadSurah: null,
 };
 
 const STORAGE_KEY = '@prayer_companion_settings';

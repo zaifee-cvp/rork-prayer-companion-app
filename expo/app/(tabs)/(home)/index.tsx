@@ -30,7 +30,7 @@ import { useReview } from '@/providers/ReviewProvider';
 import Colors from '@/constants/colors';
 import { fontFamily, fontWeight as fw } from '@/constants/typography';
 import CountdownRing from '@/components/CountdownRing';
-import PremiumGate from '@/components/PremiumGate';
+import { surahs } from '@/constants/quran-data';
 import PreReviewModal from '@/components/PreReviewModal';
 import RamadanBanner from '@/components/RamadanBanner';
 import {
@@ -61,6 +61,10 @@ const PRAYER_ACCENT: Record<string, string> = {
 
 export default function HomeScreen() {
   const { theme, isDark, settings, prayerTimes, nextPrayer, hijriDate, now, city, isLoading, azanPlaying, stopAzan: handleStopAzan } = useApp();
+  const lastReadSurah = useMemo(
+    () => (settings.lastReadSurah ? surahs.find((x) => x.number === settings.lastReadSurah) ?? null : null),
+    [settings.lastReadSurah],
+  );
   const { checkAndTriggerReview } = useReview();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -268,24 +272,25 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
-        <PremiumGate locked={!settings.isPremium}>
-          <TouchableOpacity
-            style={[styles.card, { backgroundColor: theme.surface, paddingVertical: 18 }]}
-            onPress={() => router.push('/quran' as any)}
-            activeOpacity={0.7}
-          >
-            <View style={styles.continueRow}>
-              <BookOpen size={18} color={Colors.primary} strokeWidth={1.8} />
-              <View style={styles.continueText}>
-                <Text style={[styles.continueTitle, { color: theme.text }]}>Continue Reading</Text>
-                <Text style={[styles.continueSub, { color: theme.textTertiary }]}>
-                  Pick up where you left off
-                </Text>
-              </View>
-              <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
+        <TouchableOpacity
+          style={[styles.card, { backgroundColor: theme.surface, paddingVertical: 18 }]}
+          onPress={() => router.push((lastReadSurah ? `/quran/${lastReadSurah.number}` : '/quran') as any)}
+          activeOpacity={0.7}
+          testID="continue-reading"
+        >
+          <View style={styles.continueRow}>
+            <BookOpen size={18} color={Colors.primary} strokeWidth={1.8} />
+            <View style={styles.continueText}>
+              <Text style={[styles.continueTitle, { color: theme.text }]}>
+                {lastReadSurah ? 'Continue Reading' : 'Read the Quran'}
+              </Text>
+              <Text style={[styles.continueSub, { color: theme.textTertiary }]}>
+                {lastReadSurah ? `${lastReadSurah.name} · ${lastReadSurah.nameArabic}` : 'Start with Al-Fatiha'}
+              </Text>
             </View>
-          </TouchableOpacity>
-        </PremiumGate>
+            <ChevronRight size={16} color={theme.textTertiary} strokeWidth={1.5} />
+          </View>
+        </TouchableOpacity>
 
         {!settings.isPremium && (
           <TouchableOpacity
