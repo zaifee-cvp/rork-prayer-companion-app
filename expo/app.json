@@ -53,7 +53,8 @@
         "backgroundColor": "#ffffff"
       },
       "permissions": [
-        "android.permission.SCHEDULE_EXACT_ALARM"
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
@@ -84,6 +85,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "b929af4f-9543-4563-9fbe-a4ca4fc313fa"
+      }
     }
   }
 }
